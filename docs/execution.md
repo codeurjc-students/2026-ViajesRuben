@@ -17,6 +17,7 @@ This page explains how to run TripMate from the published Docker images, without
   - [Sending real emails with Gmail](#sending-real-emails-with-gmail)
   - [Links that work from another device](#links-that-work-from-another-device)
 - [Stopping and resetting](#stopping-and-resetting)
+- [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
 
 ## Requirements
@@ -174,6 +175,17 @@ docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest down
 # Stop and delete all the data (users, trips and images)
 docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest down -v
 ```
+
+## Upgrading from a previous version
+
+**From 0.2 to 1.0** the data is kept. Back up the database first, stop the application **without `-v`** and start the new version; it uses the same volume and updates the database by itself at start-up:
+
+```bash
+docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:0.2 down
+docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:1.0 up -d --yes
+```
+
+**From 0.1**, start release 0.2 once on the data, wait until the application is ready, and then upgrade to 1.0 as above. Version 1.0 cannot start directly on a 0.1 database.
 
 ## Deploying on an external server
 
