@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Database migrations with Flyway. `V1__baseline.sql` is the schema of release 0.2: an empty database is created from it, and a 0.2 database is baselined at version 1 and keeps its data.
+
+### Changed
+
+- Hibernate no longer creates or updates the schema, it only validates it (`ddl-auto=validate`). The `DDL_AUTO` environment variable has been removed.
+- A 0.1 database cannot be upgraded directly: start release 0.2 on it once first (see the [execution guide](docs/execution.md#upgrading-from-a-previous-version)).
+
 ## [0.2.0] - 2026-11-27
 
 Second GitHub release (tag `0.2`): the intermediate functionality I1–I10.
