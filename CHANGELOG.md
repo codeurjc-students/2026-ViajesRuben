@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Database migrations with Flyway. `V1__baseline.sql` is the schema of release 0.2: an empty database is created from it, and a 0.2 database is baselined at version 1 and keeps its data.
+- Base of the AI integration, which A1 and A2 will use (no endpoint or screen yet): an isolated `ai` package with a single entry point, `AiService`, a provider for Google Gemini (REST API, no SDK) and a fake one that is used without a key and in all the tests. Provider failures are answered with 429 (quota) or 503 (any other), without automatic retries. Every request is recorded in the new `ai_request` table (migration `V2__ai_request.sql`), without the key or the prompt. New environment variables `AI_API_KEY` (empty by default) and `AI_MODEL` (`gemini-3.5-flash-lite`), see the [execution guide](docs/execution.md#ai).
 
 ### Changed
 
