@@ -2,6 +2,7 @@ package com.ruben.backend;
 
 import com.ruben.backend.activity.repository.ActivityLogEntryRepository;
 import com.ruben.backend.activity.repository.ActivityRepository;
+import com.ruben.backend.ai.repository.AiRequestRepository;
 import com.ruben.backend.image.repository.ImageRepository;
 import com.ruben.backend.invitation.repository.InvitationRepository;
 import com.ruben.backend.participation.repository.ParticipationRepository;
@@ -15,9 +16,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Empties the database for the system tests, in foreign-key order (participations and invitations
  * point at trips and users, the change log at trips, activities and users, activities at trips,
- * users and images, trips at users, images and other trips, users at images). A feature that adds
- * an entity adds its repository here, once, and every test that calls {@link #clear()} keeps
- * working.
+ * users and images, trips at users, images and other trips, AI requests at users, users at images).
+ * A feature that adds an entity adds its repository here, once, and every test that calls {@link
+ * #clear()} keeps working.
  */
 @Component
 public class DatabaseCleaner {
@@ -27,6 +28,7 @@ public class DatabaseCleaner {
   private final ActivityLogEntryRepository activityLogEntryRepository;
   private final ActivityRepository activityRepository;
   private final TripRepository tripRepository;
+  private final AiRequestRepository aiRequestRepository;
   private final UserRepository userRepository;
   private final ImageRepository imageRepository;
   private final TransactionTemplate transactions;
@@ -39,6 +41,7 @@ public class DatabaseCleaner {
       ActivityLogEntryRepository activityLogEntryRepository,
       ActivityRepository activityRepository,
       TripRepository tripRepository,
+      AiRequestRepository aiRequestRepository,
       UserRepository userRepository,
       ImageRepository imageRepository,
       TransactionTemplate transactions) {
@@ -47,6 +50,7 @@ public class DatabaseCleaner {
     this.activityLogEntryRepository = activityLogEntryRepository;
     this.activityRepository = activityRepository;
     this.tripRepository = tripRepository;
+    this.aiRequestRepository = aiRequestRepository;
     this.userRepository = userRepository;
     this.imageRepository = imageRepository;
     this.transactions = transactions;
@@ -62,6 +66,7 @@ public class DatabaseCleaner {
         status ->
             entityManager.createQuery("update Trip t set t.copiedFrom = null").executeUpdate());
     tripRepository.deleteAll();
+    aiRequestRepository.deleteAll();
     userRepository.deleteAll();
     imageRepository.deleteAll();
   }

@@ -49,11 +49,14 @@ class FlywayBaselineIntegrationTest {
 
   @Test
   void aDatabaseWithoutHistoryIsBaselinedAtVersionOneAndKeepsItsRows() {
-    // A single BASELINE row: V1 was not executed, which would have added a row of type SQL.
-    assertThat(jdbcTemplate.queryForList("select version, type from flyway_schema_history"))
-        .singleElement()
-        .satisfies(
-            row -> assertThat(row).containsEntry("version", "1").containsEntry("type", "BASELINE"));
+    // Version 1 is only a BASELINE row: V1 was not executed, which would have made it of type SQL.
+    // The later migrations are executed on top of it.
+    assertThat(
+            jdbcTemplate.queryForList(
+                "select concat(version, ' ', type) from flyway_schema_history"
+                    + " order by installed_rank",
+                String.class))
+        .containsExactly("1 BASELINE", "2 SQL");
 
     var user = userRepository.findByEmail("existing@tripmate.com").orElseThrow();
     assertThat(user.getName()).isEqualTo("Existing User");
