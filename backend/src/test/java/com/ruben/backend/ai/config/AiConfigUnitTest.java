@@ -2,8 +2,11 @@ package com.ruben.backend.ai.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ruben.backend.ai.client.AiClient;
 import com.ruben.backend.ai.client.FakeAiClient;
+import com.ruben.backend.ai.client.GeminiAiClient;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -20,5 +23,13 @@ class AiConfigUnitTest {
   void usesTheFakeProviderWithoutAKey(String apiKey) {
     assertThat(config.aiClient(new AiProperties(apiKey, "gemini-3.5-flash-lite")))
         .isInstanceOf(FakeAiClient.class);
+  }
+
+  @Test
+  void usesGeminiWithAKey() {
+    AiClient client = config.aiClient(new AiProperties("test-key\n", "gemini-3.5-flash-lite"));
+
+    assertThat(client).isInstanceOf(GeminiAiClient.class);
+    assertThat(client.model()).isEqualTo("gemini-3.5-flash-lite");
   }
 }

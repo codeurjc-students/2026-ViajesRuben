@@ -77,6 +77,18 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.FORBIDDEN, e.getMessage(), request);
   }
 
+  @ExceptionHandler(AiQuotaExceededException.class)
+  ResponseEntity<ErrorResponse> handleAiQuota(
+      AiQuotaExceededException e, HttpServletRequest request) {
+    return build(HttpStatus.TOO_MANY_REQUESTS, e.getMessage(), request);
+  }
+
+  @ExceptionHandler(AiUnavailableException.class)
+  ResponseEntity<ErrorResponse> handleAiUnavailable(
+      AiUnavailableException e, HttpServletRequest request) {
+    return build(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage(), request);
+  }
+
   @ExceptionHandler(BadCredentialsException.class)
   ResponseEntity<ErrorResponse> handleBadCredentials(HttpServletRequest request) {
     return build(HttpStatus.UNAUTHORIZED, "Invalid email or password", request);

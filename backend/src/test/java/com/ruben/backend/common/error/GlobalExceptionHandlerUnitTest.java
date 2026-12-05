@@ -45,6 +45,30 @@ class GlobalExceptionHandlerUnitTest {
   }
 
   @Test
+  @Tag("A1")
+  @Tag("A2")
+  void anExhaustedAiQuotaIsAnswered429WithItsMessage() {
+    ResponseEntity<ErrorResponse> response =
+        handler.handleAiQuota(new AiQuotaExceededException("Limit reached"), request);
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+    assertThat(response.getBody().status()).isEqualTo(429);
+    assertThat(response.getBody().message()).isEqualTo("Limit reached");
+  }
+
+  @Test
+  @Tag("A1")
+  @Tag("A2")
+  void anUnavailableAiServiceIsAnswered503WithItsMessage() {
+    ResponseEntity<ErrorResponse> response =
+        handler.handleAiUnavailable(new AiUnavailableException("Not available"), request);
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+    assertThat(response.getBody().status()).isEqualTo(503);
+    assertThat(response.getBody().message()).isEqualTo("Not available");
+  }
+
+  @Test
   void aBlockedAccountIsAnswered403() {
     ResponseEntity<ErrorResponse> response = handler.handleLocked(request);
 
