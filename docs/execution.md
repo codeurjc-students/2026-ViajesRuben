@@ -16,6 +16,9 @@ This page explains how to run TripMate from the published Docker images, without
   - [Email settings](#email-settings)
   - [Sending real emails with Gmail](#sending-real-emails-with-gmail)
   - [Links that work from another device](#links-that-work-from-another-device)
+- [AI](#ai)
+  - [AI settings](#ai-settings)
+  - [Using Google Gemini](#using-google-gemini)
 - [Stopping and resetting](#stopping-and-resetting)
 - [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
@@ -165,6 +168,36 @@ APP_PUBLIC_URL=https://tripmate.example.com
 ```
 
 The link of an invitation is written when it is created and the email is not sent again, so set `APP_PUBLIC_URL` before inviting: an invitation created with the default address keeps a link to `localhost`. The certificate of the application is self-signed unless you provide your own, so the browser also warns about it when it opens the link.
+
+## AI
+
+Version 1.0 prepares the connection with an AI model (Google Gemini) for the AI features; no screen uses it yet. **No key is needed to run the application:** without one it works with a fake provider, which answers fixed texts and sends nothing outside your machine.
+
+### AI settings
+
+| Variable     | Default                 | Description                                                |
+| ------------ | ----------------------- | ---------------------------------------------------------- |
+| `AI_API_KEY` | empty                   | Key of the Google Gemini API. Empty uses the fake provider |
+| `AI_MODEL`   | `gemini-3.5-flash-lite` | Gemini model that answers; used only when there is a key   |
+
+### Using Google Gemini
+
+1. **Create an API key** in [Google AI Studio](https://aistudio.google.com/apikey).
+2. **Put it in a `.env` file** in the folder where you run the Docker command. The key is a secret: **never commit this file** (the `.gitignore` of the repository ignores `.env` and `.env.*`; elsewhere, check it with `git check-ignore -v .env`).
+
+   ```properties
+   AI_API_KEY=your-api-key
+   ```
+
+3. **Start the application with that file** (it needs version 1.0 or later; until it is released, use the tag `dev`):
+
+   ```bash
+   docker compose --env-file .env -f oci://docker.io/rubenruiz7/tripmate-compose:latest up -d --yes
+   ```
+
+4. **Check it**: the log of the application (`docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest logs app`) has the line `AI provider: Gemini (model ...)`. Without a key it says `AI provider: fake (AI_API_KEY is empty)`.
+
+The free tier of Gemini has limits per minute and per day that depend on the model and that Google changes; the current ones can be checked in Google AI Studio. When the quota runs out, the API of TripMate answers **429** and does not retry by itself.
 
 ## Stopping and resetting
 

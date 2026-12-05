@@ -17,6 +17,7 @@ This guide describes the current technical state of TripMate: how it is built, h
   - [Client architecture](#client-architecture)
   - [Security](#security)
   - [Emails](#emails)
+  - [AI](#ai)
   - [REST API](#rest-api)
   - [Frontend routing and error page](#frontend-routing-and-error-page)
 - [Quality control](#quality-control)
@@ -258,6 +259,10 @@ The image tag in `docker/docker-compose.yml` is always the `MAJOR.MINOR` tag of 
 | `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`  | `false`, `false`                         | `app`   | `true` when the server asks for credentials and for an encrypted connection (Gmail)                            |
 | `MAIL_FROM`                             | `TripMate <no-reply@tripmate.local>`     | `app`   | Sender of the emails                                                                                           |
 | `APP_PUBLIC_URL`                        | `https://localhost`                      | `app`   | Address that the links in the emails start with; it must be reachable from where they are read                 |
+| `AI_API_KEY`                            | empty                                    | `app`   | Secret key of the Google Gemini API; empty uses the fake AI provider (see [AI](#ai))                          |
+| `AI_MODEL`                              | `gemini-3.5-flash-lite`                  | `app`   | Gemini model that answers when there is a key                                                                  |
+
+**The AI key goes only in a `.env` file (ignored by Git) or in GitHub secrets**, never in a committed file such as `application.properties` or a Compose file.
 
 The defaults are for development only: **outside development, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `MYSQL_ROOT_PASSWORD` and the keystore must be replaced** (see [Running the application](#running-the-application) to create them). To change a value, set the variable before the command, for example `SAMPLE_DATA=false docker compose -f docker/docker-compose.yml up -d`.
 
@@ -294,7 +299,7 @@ Before running a file downloaded from a registry, `up` shows its variables and a
 
 ### Domain model
 
-The persistent entities are `User`, `Trip`, `Activity`, `Participation`, `Invitation`, `ActivityLogEntry` and `Image`. The trip's creator, the activity's author, the two sides of a participation, the trip and the inviter of an invitation, and the trip and the user of a change log line are required. The account of the invited person is optional (an email without an account can be invited), and so are the activity of a log line (it becomes empty when the activity is deleted) and the original of a copied trip. A user participates in a trip at most once (unique trip and user). The three links to an image are optional and each image belongs to at most one entity (`unique` foreign key). Deleting a trip also deletes its participations, invitations, change log, activities and images, and empties `copiedFrom` in its copies, all explicitly in `TripService.delete` (there are no database cascades).
+The persistent entities are `User`, `Trip`, `Activity`, `Participation`, `Invitation`, `ActivityLogEntry`, `Image` and `AiRequest` (the record of a request to the AI model, which holds the user only as an id with a foreign key, see [AI](#ai)). The trip's creator, the activity's author, the two sides of a participation, the trip and the inviter of an invitation, and the trip and the user of a change log line are required. The account of the invited person is optional (an email without an account can be invited), and so are the activity of a log line (it becomes empty when the activity is deleted) and the original of a copied trip. A user participates in a trip at most once (unique trip and user). The three links to an image are optional and each image belongs to at most one entity (`unique` foreign key). Deleting a trip also deletes its participations, invitations, change log, activities and images, and empties `copiedFrom` in its copies, all explicitly in `TripService.delete` (there are no database cascades).
 
 ```mermaid
 erDiagram
@@ -313,6 +318,7 @@ erDiagram
   USER |o--o| IMAGE : "avatar"
   TRIP |o--o| IMAGE : "cover"
   ACTIVITY |o--o| IMAGE : "image"
+  USER ||--o{ AI_REQUEST : "makes"
 
   USER {
     Long id PK
@@ -373,11 +379,19 @@ erDiagram
     String contentType
     Instant createdAt
   }
+  AI_REQUEST {
+    Long id PK
+    Long userId FK
+    AiRequestType type "GENERATE, REORGANIZE"
+    String model
+    AiRequestResult result "SUCCESS, ERROR"
+    Instant createdAt
+  }
 ```
 
 ### Server architecture
 
-The backend is organised in three layers (package-by-domain: `user`, `trip`, `activity`, `participation`, `invitation`, `image`, `metrics` and `notification`, plus `common`; each domain with its `controller`, `service` and `repository` subpackages). A controller only calls services and a service is the only one that uses repositories. The diagram shows the dependencies between controllers and services and between services and repositories, without attributes or methods. Services also call each other (for example `TripService` uses `TripAccessService`, `ActivityService` and `ImageService`, and every service that works on a trip asks `TripAccessService` who may do it), and `AuthService` provides the logged-in user; those calls are not drawn to keep it readable. The dashed arrow is the event that sends the invitation email.
+The backend is organised in three layers (package-by-domain: `user`, `trip`, `activity`, `participation`, `invitation`, `image`, `metrics`, `notification` and `ai`, plus `common`; each domain with its `controller`, `service` and `repository` subpackages). A controller only calls services and a service is the only one that uses repositories. The diagram shows the dependencies between controllers and services and between services and repositories, without attributes or methods. Services also call each other (for example `TripService` uses `TripAccessService`, `ActivityService` and `ImageService`, and every service that works on a trip asks `TripAccessService` who may do it), and `AuthService` provides the logged-in user; those calls are not drawn to keep it readable. The dashed arrow is the event that sends the invitation email.
 
 ```mermaid
 classDiagram
@@ -414,6 +428,7 @@ classDiagram
     class ImageService
     class InvitationMailListener
     class InvitationEmailComposer
+    class AiService
   }
   namespace Repositories {
     class UserRepository
@@ -423,6 +438,7 @@ classDiagram
     class InvitationRepository
     class ParticipationRepository
     class ImageRepository
+    class AiRequestRepository
   }
   AuthController --> AuthService
   UserController --> UserService
@@ -458,6 +474,7 @@ classDiagram
   MetricsService --> TripRepository
   MetricsService --> ActivityRepository
   ImageService --> ImageRepository
+  AiService --> AiRequestRepository
   InvitationService ..> InvitationMailListener : InvitationCreatedEvent
   InvitationMailListener --> InvitationEmailComposer
 ```
@@ -597,6 +614,27 @@ flowchart LR
 - **Tests.** The composer and the listener have unit tests (the listener also checks that a failure is logged without the token or the address). `InvitationMailIntegrationTest` runs the whole path against a real SMTP server in the tests (GreenMail): the email arrives after the commit with the right link, nothing is sent for a refused or rolled back invitation, and a server that is down does not undo the invitation.
 - **Known limitation:** an invitation email that cannot be sent is only logged (the invitation number and the kind of error) and is not retried. The invitation stays pending and appears in the creator's list, but the invited person gets nothing until the creator invites them again, which is not possible while the first invitation is pending. Retrying the sending needs a stored state per email (an outbox) and is left for a later release.
 
+### AI
+
+The `ai` package is the base of the AI features (A1 and A2); no endpoint or screen uses it yet. It is built so that it can become a separate service later: it does not use anything of `trip`, `activity` or `user`, only the exceptions of `common`.
+
+```mermaid
+flowchart LR
+  F["A1 / A2<br/>(to come)"] --> S["AiService.generate"]
+  S --> C{{"AiClient"}}
+  C -- "with AI_API_KEY" --> G["GeminiAiClient"]
+  C -- "without it" --> K["FakeAiClient"]
+  G -- "HTTPS generateContent" --> A[("Google Gemini API")]
+  S --> D[("ai_request")]
+```
+
+- **One entry point.** The rest of the application calls only `AiService.generate(userId, type, systemInstruction, userPrompt, jsonResponse)`, which returns the text of the answer. Nothing else uses `AiClient`. Call it outside a transaction: a slow answer would hold the transaction open, and a rollback would erase the record of a failed request.
+- **Two providers.** `AiConfig` chooses one at start-up and logs which one (`AI provider: ...`, never the key). `GeminiAiClient` is used when `AI_API_KEY` has a value: it calls the REST API of Gemini with Spring's `RestClient` (no SDK), sends the key in the `x-goog-api-key` header, and waits at most 5 seconds to connect and 60 for the answer. `FakeAiClient` is used when the key is empty, and therefore in all the tests and in CI: no network and fixed answers (`{}` when JSON is requested).
+- **Configuration.** `AI_API_KEY` and `AI_MODEL` (`app.ai.api-key` and `app.ai.model`), see the table in [Docker deployment](#docker-deployment). **The key goes only in `.env` or in GitHub secrets.** Spring does not read `.env` files: when running from source, set the variable in the terminal that starts the backend.
+- **Errors.** A 429 of the provider (quota) becomes `AiQuotaExceededException` (429); a 5xx, any other 4xx, a timeout or an answer without text becomes `AiUnavailableException` (503). There is **no automatic retry**, because the quota of the free tier is small. The log has the model and the status or kind of failure, never the key or the prompt.
+- **Record.** Every request, successful or not, adds a row to `ai_request` (migration `V2__ai_request.sql`): user, type (`GENERATE` or `REORGANIZE`), model, result and date. Neither the key nor the prompt is stored.
+- **Deleting users.** The application cannot delete users today. A feature that adds it must first delete the user's rows of `ai_request`, through a method of the `ai` package and in the same explicit, ordered way as the other deletions: the foreign key has no cascade.
+
 ### REST API
 
 The REST API is documented with OpenAPI. The specification is stored in [`docs/api/api-docs.yaml`](api/api-docs.yaml) and its HTML version can be viewed here:
@@ -688,6 +726,8 @@ Every error has the same JSON body (`ErrorResponse`): `timestamp`, `status`, `er
 | 404    | `ResourceNotFoundException` (a trip, an image...), or an unknown URL                                              |
 | 405    | HTTP method not supported by the URL (the `Allow` header lists the valid ones)                                    |
 | 409    | `ConflictException`                                                                                               |
+| 429    | `AiQuotaExceededException`: the usage limit of the AI provider is reached (see [AI](#ai))                         |
+| 503    | `AiUnavailableException`: the AI provider failed or gave no usable answer                                         |
 | 500    | Any other exception: logged with its stack trace, but the response only says `Unexpected error`                   |
 
 To report a new error from a service, throw `ResourceNotFoundException` or `ConflictException` with a message that is safe to show.

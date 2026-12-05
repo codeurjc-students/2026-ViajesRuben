@@ -54,6 +54,10 @@ services:
       MAIL_FROM: "${MAIL_FROM:-TripMate <no-reply@tripmate.local>}"
       # Address that the links in the emails start with; it must be reachable from where the email is read.
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://localhost}
+      # AI provider (Google Gemini). Without a key the application uses a fake provider; put the key in a .env
+      # file, never in this one (see docs/execution.md).
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
 
   mailpit:
     # Test inbox: it catches every email the application sends, so none reaches a real person.
