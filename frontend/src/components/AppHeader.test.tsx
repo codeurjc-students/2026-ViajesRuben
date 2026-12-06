@@ -40,7 +40,6 @@ test('shows the brand, the navigation links and the user name', () => {
     '/App_logo_without_background.png',
   );
   expect(screen.getByText('Crear viaje')).toBeInTheDocument();
-  expect(screen.getByText('Generador IA')).toBeInTheDocument();
   expect(screen.getByText('Ana')).toBeInTheDocument();
 });
 

@@ -50,9 +50,14 @@ export default function ItinerarySection({
           Itinerario
         </h2>
         {editable && (
-          <Link to={`/trips/${trip.id}/activities/new?day=${day}`} className="btn btn-primary">
-            Nueva actividad
-          </Link>
+          <div className="itinerary__actions">
+            <Link to={`/trips/${trip.id}/ai-generator`} className="btn btn-outline-primary">
+              Proponer con IA
+            </Link>
+            <Link to={`/trips/${trip.id}/activities/new?day=${day}`} className="btn btn-primary">
+              Nueva actividad
+            </Link>
+          </div>
         )}
       </div>
       <ItineraryDays days={days} selected={day} onSelect={(next) => setParams({ day: next })} />

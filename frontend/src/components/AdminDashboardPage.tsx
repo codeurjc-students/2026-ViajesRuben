@@ -44,10 +44,10 @@ export default function AdminDashboardPage() {
         </div>
       )}
       <div className="admin-dashboard__links">
-        <Link to="/admin/users" className="btn btn-outline-primary">
+        <Link to="/admin/users" className="btn admin-dashboard__link">
           Gestionar usuarios
         </Link>
-        <Link to="/admin/trips" className="btn btn-outline-primary">
+        <Link to="/admin/trips" className="btn admin-dashboard__link">
           Moderar viajes
         </Link>
       </div>
