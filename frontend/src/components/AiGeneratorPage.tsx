@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import Alert from 'react-bootstrap/Alert';
 import Button from 'react-bootstrap/Button';
 import Card from 'react-bootstrap/Card';
@@ -37,7 +37,6 @@ export default function AiGeneratorPage() {
   const { tripId } = useParams();
   const { user } = useAuth();
   const { trip, error: loadError } = useTrip(tripId);
-  const preferencesId = useId();
   const [preferences, setPreferences] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -83,7 +82,7 @@ export default function AiGeneratorPage() {
             </p>
             {canGenerate ? (
               <Form onSubmit={generate}>
-                <Form.Group controlId={preferencesId}>
+                <Form.Group controlId="ai-preferences">
                   <Form.Label>Preferencias del grupo</Form.Label>
                   <Form.Control
                     as="textarea"
