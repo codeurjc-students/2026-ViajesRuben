@@ -11,6 +11,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.ruben.backend.ai.entity.AiRequestType;
 import com.ruben.backend.common.error.AiQuotaExceededException;
 import com.ruben.backend.common.error.AiUnavailableException;
 import java.io.IOException;
@@ -72,7 +73,8 @@ class GeminiAiClientUnitTest {
         .andExpect(jsonPath("$.generationConfig").doesNotExist())
         .andRespond(withSuccess(ANSWER, MediaType.APPLICATION_JSON));
 
-    String answer = client.generate("You plan trips", "Three days in Rome", false);
+    String answer =
+        client.generate(AiRequestType.GENERATE, "You plan trips", "Three days in Rome", false);
 
     assertThat(answer).isEqualTo("Day one: Rome");
     server.verify();
@@ -85,7 +87,7 @@ class GeminiAiClientUnitTest {
         .andExpect(jsonPath("$.generationConfig.responseMimeType").value("application/json"))
         .andRespond(withSuccess(ANSWER, MediaType.APPLICATION_JSON));
 
-    client.generate("You plan trips", "Three days in Rome", true);
+    client.generate(AiRequestType.GENERATE, "You plan trips", "Three days in Rome", true);
 
     server.verify();
   }
@@ -155,7 +157,7 @@ class GeminiAiClientUnitTest {
   }
 
   private String ask() {
-    return client.generate("You plan trips", "Three days in Rome", false);
+    return client.generate(AiRequestType.GENERATE, "You plan trips", "Three days in Rome", false);
   }
 
   private void assertUnavailable(String message) {

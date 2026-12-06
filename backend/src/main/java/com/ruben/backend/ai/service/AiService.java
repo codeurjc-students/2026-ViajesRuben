@@ -42,7 +42,7 @@ public class AiService {
       boolean jsonResponse) {
     String answer;
     try {
-      answer = aiClient.generate(systemInstruction, userPrompt, jsonResponse);
+      answer = aiClient.generate(type, systemInstruction, userPrompt, jsonResponse);
     } catch (RuntimeException e) {
       saveRequest(userId, type, AiRequestResult.ERROR);
       throw e;

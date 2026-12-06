@@ -49,7 +49,7 @@ class AiServiceIntegrationTest {
         aiService.generate(
             user.getId(), AiRequestType.GENERATE, "You plan trips", "Three days in Rome", true);
 
-    assertThat(answer).isEqualTo("{}");
+    assertThat(answer).contains("\"proposals\"");
     assertThat(
             jdbcTemplate.queryForObject(
                 "select success from flyway_schema_history where version = '2'", Boolean.class))
