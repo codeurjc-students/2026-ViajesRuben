@@ -36,3 +36,17 @@
     flex-direction: row;
   }
 }
+
+/* The links sit on the background picture: a solid white button with dark text reads on any part of it. */
+.admin-dashboard__link {
+  --bs-btn-color: var(--tm-tinta);
+  --bs-btn-bg: var(--tm-blanco);
+  --bs-btn-border-color: var(--tm-tinta);
+  --bs-btn-hover-color: var(--tm-blanco);
+  --bs-btn-hover-bg: var(--tm-tinta);
+  --bs-btn-hover-border-color: var(--tm-tinta);
+  --bs-btn-active-color: var(--tm-blanco);
+  --bs-btn-active-bg: var(--tm-tinta);
+  --bs-btn-active-border-color: var(--tm-tinta);
+  font-weight: 700;
+}

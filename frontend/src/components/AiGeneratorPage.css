@@ -1,0 +1,43 @@
+.ai-generator {
+  padding: 1.25rem;
+  border: 1px solid var(--tm-card-border);
+  box-shadow: var(--tm-card-shadow);
+}
+
+.ai-generator__intro {
+  color: var(--tm-via);
+}
+
+.ai-generator__results {
+  margin-top: 1.5rem;
+}
+
+.ai-generator__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-proposal {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tm-card-border);
+  border-radius: var(--tm-radius-card, 0.5rem);
+}
+
+.ai-proposal__when {
+  margin: 0;
+  color: var(--tm-via);
+  font-size: 0.875rem;
+}
+
+.ai-proposal__name {
+  margin: 0.25rem 0;
+  font-size: 1.1rem;
+}
+
+.ai-proposal__meta,
+.ai-proposal__cost,
+.ai-proposal__description {
+  margin: 0.25rem 0 0;
+}

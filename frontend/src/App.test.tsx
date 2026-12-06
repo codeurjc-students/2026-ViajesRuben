@@ -192,10 +192,13 @@ test('renders the trip list at /trips with the header and footer', async () => {
   expect(screen.getByRole('link', { name: 'Mis viajes' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('/trips/7/ai-generator shows a placeholder page in the layout', () => {
+test('A1 /trips/7/ai-generator shows the AI generator of the trip in the layout', async () => {
+  vi.mocked(getTrip).mockResolvedValue(tripOf({ id: 7, creatorId: ANA.id, name: 'Verano' }));
+
   renderAt('/trips/7/ai-generator');
 
-  expect(screen.getByRole('heading', { name: 'Generador IA' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Propuestas con IA' })).toBeInTheDocument();
+  expect(getTrip).toHaveBeenCalledWith(7);
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 });
 

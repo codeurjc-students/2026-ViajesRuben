@@ -125,12 +125,23 @@ describe('B5 ItinerarySection', () => {
     );
   });
 
+  test('A1 whoever can change the itinerary has a link to the AI generator of the trip', async () => {
+    renderRoutes(routes, '/trips/3');
+    await screen.findByText('No hay actividades este día', { exact: false });
+
+    expect(screen.getByRole('link', { name: 'Proponer con IA' })).toHaveAttribute(
+      'href',
+      '/trips/3/ai-generator',
+    );
+  });
+
   test('anyone else sees the itinerary without buttons to change it', async () => {
     renderRoutes(readOnlyRoutes, '/trips/3?day=2027-05-02', { ...ANA, id: ANA.id + 1 });
 
     await screen.findByRole('heading', { name: 'Museo' });
 
     expect(screen.queryByRole('link', { name: 'Nueva actividad' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Proponer con IA' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Editar Museo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Eliminar Museo' })).not.toBeInTheDocument();
   });
@@ -246,6 +257,7 @@ describe('B5 ItinerarySection', () => {
     expect(getPublicActivities).toHaveBeenCalledWith(3, '2027-05-01', 0);
     expect(getActivities).not.toHaveBeenCalled();
     expect(screen.queryByRole('link', { name: 'Nueva actividad' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Proponer con IA' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Editar Museo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Eliminar Museo' })).not.toBeInTheDocument();
   });

@@ -38,7 +38,8 @@ class AiServiceUnitTest {
 
   @Test
   void returnsTheAnswerAndRecordsASuccess() {
-    when(aiClient.generate("You plan trips", "Three days in Rome", true)).thenReturn("{}");
+    when(aiClient.generate(AiRequestType.GENERATE, "You plan trips", "Three days in Rome", true))
+        .thenReturn("{}");
     Instant before = Instant.now().minusSeconds(1);
 
     String answer =
@@ -57,7 +58,9 @@ class AiServiceUnitTest {
   @Test
   void recordsAFailureAndRethrowsIt() {
     AiQuotaExceededException failure = new AiQuotaExceededException("Limit reached");
-    when(aiClient.generate("You reorganize trips", "Move the museum", false)).thenThrow(failure);
+    when(aiClient.generate(
+            AiRequestType.REORGANIZE, "You reorganize trips", "Move the museum", false))
+        .thenThrow(failure);
 
     assertThatThrownBy(
             () ->

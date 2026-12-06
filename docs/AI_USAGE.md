@@ -494,3 +494,20 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills, review subagents and hooks.
 - **Context Files:** Some Claude Code configuration and a spec-driven plan for `I6`.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. Every part of the code and tests was reviewed and understood by the student.
+
+### Phase 5: Advanced functionality (A1–A6)
+
+#### Record 5.1 — Generate itinerary proposals with AI (A1)
+
+- **Date:** 06/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help implement the first part of feature A1: generating itinerary proposals with AI for a trip and showing them.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.337; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows; modes plan → manual approval of each stage
+- **How it was used:**
+  - Used as a support agent to draft the plan for `A1` (reading the code, the endpoint and its errors, the new `aiproposal` package and the four stages), and to write parts of the code, the tests of the six types, the OpenAPI entry and the changelog entry.
+  - The student split A1 into two issues and set the scope and the four stages in the request (who may ask, the order of the errors, that nothing is saved, the rules to drop invalid proposals, the fake provider for the tests), rejected the first plan to decide what to do with the existing placeholder page, ran the feature with a real Gemini key, including the error of an invalid key, and edited and wrote by hand parts of the code, the tests and the documentation while reviewing each stage.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills, review subagents and hooks.
+- **Context Files:** Some Claude Code configuration and a spec-driven plan for `A1`.
+- **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. The student also tested the feature by hand against the real Gemini API (several generations and an invalid key). Every part of the code and tests was reviewed and understood by the student.

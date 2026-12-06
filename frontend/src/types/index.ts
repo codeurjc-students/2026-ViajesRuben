@@ -7,6 +7,7 @@ export type {
   TripCost,
   TripSpending,
 } from './activity';
+export type { ActivityProposal, ProposalList } from './aiProposal';
 export type { ActivityLogAction, ActivityLogEntry } from './activityLog';
 export type { BudgetConflict, OutsideDates, Overlap, TripConflicts } from './conflict';
 export type { ImageInfo } from './image';

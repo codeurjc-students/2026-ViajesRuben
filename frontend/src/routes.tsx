@@ -3,12 +3,12 @@ import ActivityFormPage from './components/ActivityFormPage';
 import AdminDashboardPage from './components/AdminDashboardPage';
 import AdminTripsPage from './components/AdminTripsPage';
 import AdminUsersPage from './components/AdminUsersPage';
+import AiGeneratorPage from './components/AiGeneratorPage';
 import AppLayout from './components/AppLayout';
 import ErrorPage from './components/ErrorPage';
 import HomePage from './components/HomePage';
 import InvitationPage from './components/InvitationPage';
 import LoginPage from './components/LoginPage';
-import PlaceholderPage from './components/PlaceholderPage';
 import ProfilePage from './components/ProfilePage';
 import PublicTripPage from './components/PublicTripPage';
 import PublicTripsPage from './components/PublicTripsPage';
@@ -48,10 +48,7 @@ export const routes: RouteObject[] = [
                 path: '/trips/:tripId/activities/:activityId/edit',
                 element: <ActivityFormPage />,
               },
-              {
-                path: '/trips/:tripId/ai-generator',
-                element: <PlaceholderPage title="Generador IA" />,
-              },
+              { path: '/trips/:tripId/ai-generator', element: <AiGeneratorPage /> },
               { path: '/profile', element: <ProfilePage /> },
               {
                 // Only the administrator; anyone else gets the 403 error page.

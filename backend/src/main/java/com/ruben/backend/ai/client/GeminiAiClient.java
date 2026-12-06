@@ -1,6 +1,7 @@
 package com.ruben.backend.ai.client;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.ruben.backend.ai.entity.AiRequestType;
 import com.ruben.backend.common.error.AiQuotaExceededException;
 import com.ruben.backend.common.error.AiUnavailableException;
 import java.net.SocketTimeoutException;
@@ -50,7 +51,8 @@ public class GeminiAiClient implements AiClient {
    * @throws AiUnavailableException on any other failure
    */
   @Override
-  public String generate(String systemInstruction, String userPrompt, boolean jsonResponse) {
+  public String generate(
+      AiRequestType type, String systemInstruction, String userPrompt, boolean jsonResponse) {
     GenerateRequest body =
         new GenerateRequest(
             Content.of(null, systemInstruction),

@@ -2670,6 +2670,75 @@ paths:
             "*/*":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/trips/{tripId}/ai-proposals:
+    post:
+      tags:
+        - proposal-controller
+      summary: Generate activity proposals with AI
+      description: >-
+        The trip's creator or a participant (not the administrator). The AI proposes
+        activities for the trip's destination and dates, its budget if it has one, and
+        the group's preferences. The answer is 200 and not 201 because nothing is
+        created: the proposals are not saved and nothing is added to the itinerary.
+        Each proposal has the fields of an activity, and its date is inside the trip.
+        It can take several seconds.
+      operationId: generate
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProposalRequest"
+        required: true
+      responses:
+        "200":
+          description: At least one valid proposal
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ProposalListDTO"
+        "400":
+          description: "Missing or blank preferences, or more than 1000 characters"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not logged in
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Only the trip's creator and its participants may do it (the administrator and anyone else may not)"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No trip has that id
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: The usage limit of the AI service is reached
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "The AI service failed, or none of its proposals is valid"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     UpdateProfileRequest:
@@ -3425,3 +3494,57 @@ components:
         activities:
           type: integer
           format: int64
+    ProposalRequest:
+      type: object
+      properties:
+        preferences:
+          type: string
+          description: What the group likes, in free text
+          maxLength: 1000
+          minLength: 0
+      required:
+        - preferences
+    ActivityProposalDTO:
+      type: object
+      description:
+        An activity that the AI suggests, with the fields and the limits
+        of an activity. It is not saved.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        date:
+          type: string
+          format: date
+          description: Inside the trip's dates
+        startTime:
+          type: string
+          format: time-local
+        endTime:
+          type: string
+          format: time-local
+        location:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 2000
+        cost:
+          type: number
+          minimum: 0.00
+        category:
+          type: string
+          enum:
+            - SIGHTSEEING
+            - FOOD
+            - TRANSPORT
+            - ACCOMMODATION
+            - LEISURE
+            - OTHER
+    ProposalListDTO:
+      type: object
+      properties:
+        proposals:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityProposalDTO"
