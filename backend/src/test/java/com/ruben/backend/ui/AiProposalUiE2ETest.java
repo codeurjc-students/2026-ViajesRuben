@@ -19,7 +19,10 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-/** A1: from the itinerary of a trip, the creator asks the AI (the fake provider) for proposals. */
+/**
+ * A1: from the itinerary of a trip, the creator asks the AI (the fake provider) for proposals and
+ * accepts or rejects them.
+ */
 @Tag("A1")
 class AiProposalUiE2ETest {
 
@@ -102,6 +105,34 @@ class AiProposalUiE2ETest {
     return By.xpath("//li[.//h3[normalize-space()='" + name + "']]");
   }
 
+  private static final By GENERATE = By.xpath("//button[normalize-space()='Generar propuestas']");
+
+  private void openGenerator() {
+    click(By.xpath("//a[normalize-space()='Proponer con IA']"));
+    wait.until(ExpectedConditions.urlMatches(".*/trips/\\d+/ai-generator$"));
+    wait.until(
+        ExpectedConditions.textToBePresentInElementLocated(By.tagName("h1"), "Propuestas con IA"));
+  }
+
+  private void generateProposals() {
+    replaceText(By.id("ai-preferences"), "Museos, comida local y planes tranquilos");
+    click(GENERATE);
+  }
+
+  private static By proposalButton(String proposal, String button) {
+    return By.xpath(
+        "//li[.//h3[normalize-space()='"
+            + proposal
+            + "']]//button[normalize-space()='"
+            + button
+            + "']");
+  }
+
+  private void backToTrip() {
+    click(By.xpath("//a[normalize-space()='Volver al viaje']"));
+    wait.until(ExpectedConditions.urlMatches(".*/trips/\\d+$"));
+  }
+
   // --- tests ---
 
   @Test
@@ -109,16 +140,11 @@ class AiProposalUiE2ETest {
     register("Lucía", email);
     createTrip(tripName);
 
-    click(By.xpath("//a[normalize-space()='Proponer con IA']"));
-    wait.until(ExpectedConditions.urlMatches(".*/trips/\\d+/ai-generator$"));
-    wait.until(
-        ExpectedConditions.textToBePresentInElementLocated(By.tagName("h1"), "Propuestas con IA"));
+    openGenerator();
     // Nothing is asked until the group says what it likes.
-    By generate = By.xpath("//button[normalize-space()='Generar propuestas']");
-    assertThat(driver.findElement(generate).isEnabled()).isFalse();
+    assertThat(driver.findElement(GENERATE).isEnabled()).isFalse();
 
-    replaceText(By.id("ai-preferences"), "Museos, comida local y planes tranquilos");
-    click(generate);
+    generateProposals();
 
     // The fake provider always answers the same three proposals, on the first two days.
     WebElement walk =
@@ -134,11 +160,48 @@ class AiProposalUiE2ETest {
     assertThat(driver.findElement(proposal("Museum visit")).getText())
         .contains("Día 2")
         .contains("12,50");
-    // The proposals are only shown: the itinerary is still empty.
-    click(By.xpath("//a[normalize-space()='Volver al viaje']"));
-    wait.until(ExpectedConditions.urlMatches(".*/trips/\\d+$"));
+    // Nothing was accepted, so the itinerary is still empty.
+    backToTrip();
     wait.until(
         ExpectedConditions.textToBePresentInElementLocated(
             By.cssSelector("section.itinerary"), "No hay actividades este día"));
+  }
+
+  @Test
+  void onlyTheAcceptedProposalReachesTheItineraryAndTheChangeLog() {
+    register("Lucía", email);
+    createTrip(tripName);
+    openGenerator();
+    generateProposals();
+
+    String accepted = "Walk through the old town";
+    String rejected = "Museum visit";
+    click(proposalButton(accepted, "Aceptar"));
+    wait.until(
+        ExpectedConditions.textToBePresentInElementLocated(
+            proposal(accepted), "Añadida al itinerario"));
+    assertThat(driver.findElement(proposalButton(accepted, "Aceptar")).isEnabled()).isFalse();
+    assertThat(driver.findElement(proposalButton(accepted, "Rechazar")).isEnabled()).isFalse();
+
+    click(proposalButton(rejected, "Rechazar"));
+    wait.until(ExpectedConditions.numberOfElementsToBe(proposal(rejected), 0));
+
+    backToTrip();
+    By itinerary = By.cssSelector("section.itinerary");
+    wait.until(ExpectedConditions.textToBePresentInElementLocated(itinerary, accepted));
+    // The rejected proposal was for the second day.
+    By secondDay = By.xpath("//button[@role='tab'][contains(normalize-space(), 'Día 2')]");
+    click(secondDay);
+    wait.until(ExpectedConditions.attributeToBe(secondDay, "aria-selected", "true"));
+    wait.until(
+        ExpectedConditions.textToBePresentInElementLocated(
+            itinerary, "No hay actividades este día"));
+    assertThat(driver.findElement(itinerary).getText()).doesNotContain(rejected);
+
+    By changeLog = By.xpath("//section[@aria-labelledby='activity-log-title']");
+    wait.until(
+        ExpectedConditions.textToBePresentInElementLocated(
+            changeLog, "Lucía añadió «" + accepted + "»"));
+    assertThat(driver.findElement(changeLog).getText()).doesNotContain(rejected);
   }
 }

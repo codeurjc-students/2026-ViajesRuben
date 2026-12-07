@@ -89,7 +89,7 @@ A modal or dedicated form interface for managing individual activities within a 
 
 ### 9. AI Activity Generator
 
-An intelligent planning module that leverages an AI engine to generate custom activity proposals. Users specify preferences (category, budget range, target date), and the system returns structured proposal cards (`AIProposal`) that can be reviewed and added directly to the trip itinerary with a single click.
+The creator and the participants of a trip ask the AI for activity proposals; they reach it from the itinerary with "Proponer con IA". They describe what the group likes in a free-text field, and the destination, the dates and the budget are taken from the trip. Each proposal is a card with its day, schedule, category, place, cost and description, and is accepted or rejected one by one: accepting adds it to the itinerary as an activity, recorded in the change log, and rejecting discards it. Proposals are not stored, and nothing is added without being accepted.
 
 <img src="images/wireframes/AIGeneratorWireframe.png" alt="AI generator Wireframe" width="500"/>
 

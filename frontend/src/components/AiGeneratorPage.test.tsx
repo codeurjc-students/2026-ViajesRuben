@@ -1,14 +1,16 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { renderRoutes } from '../renderHelpers';
+import { createActivity } from '../services/activityService';
 import { generateProposals } from '../services/aiProposalService';
 import { ApiError, NetworkError } from '../services/apiError';
 import { getTrip } from '../services/tripService';
-import { ANA, tripOf } from '../testHelpers';
-import type { ActivityProposal, ProposalList } from '../types';
+import { ANA, activityOf, tripOf } from '../testHelpers';
+import type { Activity, ActivityProposal, ProposalList } from '../types';
 import AiGeneratorPage from './AiGeneratorPage';
 
 vi.mock('../services/tripService', () => ({ getTrip: vi.fn() }));
+vi.mock('../services/activityService', () => ({ createActivity: vi.fn() }));
 vi.mock('../services/aiProposalService', () => ({
   generateProposals: vi.fn(),
   MAX_PREFERENCES_LENGTH: 1000,
@@ -54,6 +56,7 @@ beforeEach(() => {
       }),
     );
   vi.mocked(generateProposals).mockReset();
+  vi.mocked(createActivity).mockReset().mockResolvedValue(activityOf());
 });
 
 async function openAndWrite(text = 'Museos y comida local') {
@@ -250,5 +253,134 @@ describe('A1 AiGeneratorPage', () => {
 
     await waitFor(() => expect(screen.getByText('Error')).toBeInTheDocument());
     expect(generateProposals).not.toHaveBeenCalled();
+  });
+});
+
+const ADDED = 'Añadida al itinerario';
+
+/** Generates the given proposals and returns their cards. */
+async function generateCards(...proposals: ActivityProposal[]) {
+  vi.mocked(generateProposals).mockResolvedValue(listOf(...proposals));
+  renderRoutes(routes, PATH);
+  await openAndWrite();
+  fireEvent.click(screen.getByRole('button', { name: 'Generar propuestas' }));
+  return screen.findAllByRole('listitem');
+}
+
+const button = (card: HTMLElement, name: string) => within(card).getByRole('button', { name });
+
+describe('A1 accepting and rejecting proposals', () => {
+  test('nothing is added until the user accepts', async () => {
+    const [card] = await generateCards(proposalOf());
+
+    expect(button(card, 'Aceptar')).toBeEnabled();
+    expect(button(card, 'Rechazar')).toBeEnabled();
+    expect(createActivity).not.toHaveBeenCalled();
+  });
+
+  test('accepting creates the activity once, with loading and added states', async () => {
+    let created: (activity: Activity) => void = () => undefined;
+    vi.mocked(createActivity).mockReturnValue(
+      new Promise((resolve) => {
+        created = resolve;
+      }),
+    );
+    const [card, other] = await generateCards(proposalOf(), proposalOf({ name: 'Paseo' }));
+
+    fireEvent.click(button(card, 'Aceptar'));
+
+    const saving = button(card, 'Añadiendo…');
+    expect(saving).toBeDisabled();
+    expect(button(card, 'Rechazar')).toBeDisabled();
+    expect(button(other, 'Aceptar')).toBeEnabled();
+    fireEvent.click(saving);
+    created(activityOf());
+
+    expect(await within(card).findByText(ADDED)).toBeInTheDocument();
+    expect(button(card, 'Aceptar')).toBeDisabled();
+    expect(button(card, 'Rechazar')).toBeDisabled();
+    fireEvent.click(button(card, 'Aceptar'));
+    expect(createActivity).toHaveBeenCalledTimes(1);
+    expect(createActivity).toHaveBeenCalledWith(3, proposalOf());
+    expect(within(other).queryByText(ADDED)).not.toBeInTheDocument();
+  });
+
+  test('rejecting removes only that card, with no request', async () => {
+    const [card] = await generateCards(proposalOf(), proposalOf({ name: 'Paseo' }));
+
+    fireEvent.click(button(card, 'Rechazar'));
+
+    expect(screen.queryByRole('heading', { name: 'Museo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Paseo' })).toBeInTheDocument();
+    expect(createActivity).not.toHaveBeenCalled();
+  });
+
+  const INVALID =
+    'Esta propuesta ya no es válida para el viaje (por ejemplo, han cambiado las fechas).';
+  const NO_ACCESS = 'No tienes permiso para cambiar este viaje o el viaje ya no existe.';
+  const GENERIC = 'No se ha podido añadir la actividad. Inténtalo de nuevo.';
+
+  test.each([
+    ['400', new ApiError(400), INVALID],
+    ['403', new ApiError(403), NO_ACCESS],
+    ['404', new ApiError(404), NO_ACCESS],
+    ['500', new ApiError(500), GENERIC],
+    ['network', new NetworkError(), GENERIC],
+  ])('a %s error is shown on its card, which stays available', async (_, failure, message) => {
+    vi.mocked(createActivity).mockRejectedValue(failure);
+    const [card, other] = await generateCards(proposalOf(), proposalOf({ name: 'Paseo' }));
+
+    fireEvent.click(button(card, 'Aceptar'));
+
+    expect(await within(card).findByRole('alert')).toHaveTextContent(message);
+    expect(button(card, 'Aceptar')).toBeEnabled();
+    expect(button(card, 'Rechazar')).toBeEnabled();
+    expect(within(card).queryByText(ADDED)).not.toBeInTheDocument();
+    expect(within(other).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('accepting again after an error clears it and adds the activity', async () => {
+    vi.mocked(createActivity)
+      .mockRejectedValueOnce(new ApiError(500))
+      .mockResolvedValueOnce(activityOf());
+    const [card] = await generateCards(proposalOf());
+
+    fireEvent.click(button(card, 'Aceptar'));
+    await within(card).findByRole('alert');
+    fireEvent.click(button(card, 'Aceptar'));
+
+    expect(await within(card).findByText(ADDED)).toBeInTheDocument();
+    expect(within(card).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('generating again replaces the reviewed cards with new ones', async () => {
+    const [card] = await generateCards(proposalOf(), proposalOf({ name: 'Paseo' }));
+    fireEvent.click(button(card, 'Aceptar'));
+    await within(card).findByText(ADDED);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generar propuestas' }));
+
+    await waitFor(() => expect(screen.queryByText(ADDED)).not.toBeInTheDocument());
+    const cards = screen.getAllByRole('listitem');
+    expect(cards).toHaveLength(2);
+    cards.forEach((item) => expect(button(item, 'Aceptar')).toBeEnabled());
+  });
+
+  test('the answer of a replaced card does not change the new one', async () => {
+    let created: (activity: Activity) => void = () => undefined;
+    vi.mocked(createActivity).mockReturnValue(
+      new Promise((resolve) => {
+        created = resolve;
+      }),
+    );
+    const [card] = await generateCards(proposalOf());
+    fireEvent.click(button(card, 'Aceptar'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generar propuestas' }));
+    await waitFor(() => expect(screen.queryByText('Añadiendo…')).not.toBeInTheDocument());
+    await act(async () => created(activityOf()));
+
+    expect(screen.queryByText(ADDED)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aceptar' })).toBeEnabled();
   });
 });
