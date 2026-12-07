@@ -616,11 +616,11 @@ flowchart LR
 
 ### AI
 
-The `ai` package is the base of the AI features (A1 and A2); no endpoint or screen uses it yet. It is built so that it can become a separate service later: it does not use anything of `trip`, `activity` or `user`, only the exceptions of `common`.
+The `ai` package is the base of the AI features: A1 (the `aiproposal` package) uses it, and A2 will. It is built so that it can become a separate service later: it does not use anything of `trip`, `activity` or `user`, only the exceptions of `common`.
 
 ```mermaid
 flowchart LR
-  F["A1 / A2<br/>(to come)"] --> S["AiService.generate"]
+  F["A1<br/>(A2 to come)"] --> S["AiService.generate"]
   S --> C{{"AiClient"}}
   C -- "with AI_API_KEY" --> G["GeminiAiClient"]
   C -- "without it" --> K["FakeAiClient"]

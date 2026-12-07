@@ -501,7 +501,7 @@ is fully responsible for the delivered work.
 
 - **Date:** 06/12/2026
 - **Phase:** Phase 5 (Advanced functionality, A1–A6)
-- **Goal:** Help implement the first part of feature A1: generating itinerary proposals with AI for a trip and showing them.
+- **Goal:** Help implement the feature A1: generating itinerary proposals with AI for a trip and showing them.
 - **Tool:** Claude Code (Anthropic)
 - **Specific Version:** Claude Code 2.1.337; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
 - **Tool Configuration:** Terminal CLI on Windows; modes plan → manual approval of each stage

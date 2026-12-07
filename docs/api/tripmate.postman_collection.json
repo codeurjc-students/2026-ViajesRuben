@@ -1944,6 +1944,88 @@
       ]
     },
     {
+      "name": "Generate AI itinerary proposals",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/trips/12/ai-proposals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "trips",
+            "12",
+            "ai-proposals"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"preferences\": \"Museums, local food and quiet evenings\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Asks the AI for activities of the trip, for its creator or a participant. `preferences` (what the group likes) is required, at most 1000 characters; the destination, the dates and the budget come from the trip. The proposals are not saved: accepting one is creating it with `POST .../activities`. Answers 200 with `proposals` (each with the fields of an activity), 400 for an invalid body, 401 for a visitor, 403 for the administrator and anyone else, 404 for an unknown trip, 429 when the usage limit of the AI is reached, or 503 when the AI is not available or answers nothing valid."
+      },
+      "response": [
+        {
+          "name": "Proposals",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trips/12/ai-proposals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trips",
+                "12",
+                "ai-proposals"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": \"Museums, local food and quiet evenings\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"proposals\": [\n    {\n      \"name\": \"Walk through the old town\",\n      \"date\": \"2027-05-01\",\n      \"startTime\": \"10:00:00\",\n      \"endTime\": \"12:00:00\",\n      \"location\": \"Old town\",\n      \"description\": \"A relaxed walk through the historic centre.\",\n      \"cost\": 0.0,\n      \"category\": \"SIGHTSEEING\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
       "name": "Invite someone to a trip",
       "request": {
         "method": "POST",
