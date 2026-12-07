@@ -41,3 +41,15 @@
 .ai-proposal__description {
   margin: 0.25rem 0 0;
 }
+
+.ai-proposal__added {
+  margin-top: 0.5rem;
+  color: var(--tm-enlace);
+  font-weight: 600;
+}
+
+.ai-proposal__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
