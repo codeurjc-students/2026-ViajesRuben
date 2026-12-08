@@ -12,7 +12,7 @@ beforeEach(() => {
 
 describe('I6 usePlatformMetrics', () => {
   test('loads the totals once', async () => {
-    const metrics = { users: 3, trips: 5, activities: 12 };
+    const metrics = { users: 3, trips: 5, activities: 12, aiRequests: 7 };
     vi.mocked(getMetrics).mockResolvedValue(metrics);
 
     const { result } = renderHook(() => usePlatformMetrics());

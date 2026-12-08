@@ -51,6 +51,11 @@ public class AiService {
     return answer;
   }
 
+  /** How many requests were ever made, failed ones included, for the platform metrics (I6). */
+  public long countRequests() {
+    return requestRepository.count();
+  }
+
   private void saveRequest(long userId, AiRequestType type, AiRequestResult result) {
     requestRepository.save(new AiRequest(userId, type, aiClient.model(), result));
   }

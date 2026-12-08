@@ -16,7 +16,7 @@ afterEach(() => {
 
 describe('I6 adminMetricsService', () => {
   test('getMetrics reads the totals from the admin metrics URL', async () => {
-    const metrics = { users: 3, trips: 5, activities: 12 };
+    const metrics = { users: 3, trips: 5, activities: 12, aiRequests: 7 };
     answer(200, metrics);
 
     await expect(getMetrics()).resolves.toEqual(metrics);

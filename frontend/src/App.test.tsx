@@ -84,7 +84,9 @@ beforeEach(() => {
   vi.mocked(getMyInvitations).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(getAdminTrips).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(getAdminUsers).mockReset().mockResolvedValue(pageOf([]));
-  vi.mocked(getMetrics).mockReset().mockResolvedValue({ users: 3, trips: 5, activities: 12 });
+  vi.mocked(getMetrics)
+    .mockReset()
+    .mockResolvedValue({ users: 3, trips: 5, activities: 12, aiRequests: 7 });
   vi.mocked(getTripCost).mockReset().mockResolvedValue({ totalCost: 0, remainingBudget: null });
   vi.mocked(getTripSpending).mockReset().mockResolvedValue(spendingOf());
 });

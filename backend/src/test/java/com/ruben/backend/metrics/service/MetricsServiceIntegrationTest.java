@@ -7,6 +7,8 @@ import com.ruben.backend.TestcontainersConfiguration;
 import com.ruben.backend.activity.dto.ActivityDTO;
 import com.ruben.backend.activity.dto.ActivityRequest;
 import com.ruben.backend.activity.service.ActivityService;
+import com.ruben.backend.ai.entity.AiRequestType;
+import com.ruben.backend.ai.service.AiService;
 import com.ruben.backend.common.security.TripMateUserDetails;
 import com.ruben.backend.common.security.TripMateUserDetailsService;
 import com.ruben.backend.metrics.dto.PlatformMetricsDTO;
@@ -33,11 +35,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 @Tag("I6")
+@Tag("A2")
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class MetricsServiceIntegrationTest {
 
   @Autowired private MetricsService metricsService;
+  @Autowired private AiService aiService;
   @Autowired private TripService tripService;
   @Autowired private ActivityService activityService;
   @Autowired private UserService userService;
@@ -88,7 +92,7 @@ class MetricsServiceIntegrationTest {
     databaseCleaner.clear();
     adminAccountInitializer.run(new DefaultApplicationArguments());
 
-    assertThat(metricsService.getPlatformMetrics()).isEqualTo(new PlatformMetricsDTO(0, 0, 0));
+    assertThat(metricsService.getPlatformMetrics()).isEqualTo(new PlatformMetricsDTO(0, 0, 0, 0));
   }
 
   @Test
@@ -124,6 +128,15 @@ class MetricsServiceIntegrationTest {
   }
 
   @Test
+  void aiRequestsCountEveryRequestOfEveryUserAndType() {
+    aiService.generate(ana.id(), AiRequestType.GENERATE, "system", "prompt", true);
+    aiService.generate(ana.id(), AiRequestType.REORGANIZE, "system", "prompt", true);
+    aiService.generate(bob.id(), AiRequestType.REORGANIZE, "system", "prompt", true);
+
+    assertThat(metricsService.getPlatformMetrics().aiRequests()).isEqualTo(3);
+  }
+
+  @Test
   void theTotalsFollowCreatingAndDeletingTripsAndActivities() {
     PlatformMetricsDTO start = metricsService.getPlatformMetrics();
 
@@ -139,6 +152,8 @@ class MetricsServiceIntegrationTest {
 
     tripService.delete(rome.id());
     assertThat(metricsService.getPlatformMetrics())
-        .isEqualTo(new PlatformMetricsDTO(start.users(), start.trips(), start.activities()));
+        .isEqualTo(
+            new PlatformMetricsDTO(
+                start.users(), start.trips(), start.activities(), start.aiRequests()));
   }
 }
