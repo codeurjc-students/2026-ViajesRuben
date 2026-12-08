@@ -4,6 +4,7 @@ import AdminDashboardPage from './components/AdminDashboardPage';
 import AdminTripsPage from './components/AdminTripsPage';
 import AdminUsersPage from './components/AdminUsersPage';
 import AiGeneratorPage from './components/AiGeneratorPage';
+import AiReorganizationPage from './components/AiReorganizationPage';
 import AppLayout from './components/AppLayout';
 import ErrorPage from './components/ErrorPage';
 import HomePage from './components/HomePage';
@@ -49,6 +50,7 @@ export const routes: RouteObject[] = [
                 element: <ActivityFormPage />,
               },
               { path: '/trips/:tripId/ai-generator', element: <AiGeneratorPage /> },
+              { path: '/trips/:tripId/ai-reorganization', element: <AiReorganizationPage /> },
               { path: '/profile', element: <ProfilePage /> },
               {
                 // Only the administrator; anyone else gets the 403 error page.

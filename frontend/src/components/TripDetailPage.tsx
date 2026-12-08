@@ -7,6 +7,7 @@ import Button from 'react-bootstrap/Button';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 import { useConflicts } from '../hooks/useConflicts';
+import { useHasActivities } from '../hooks/useHasActivities';
 import { useTrip } from '../hooks/useTrip';
 import { useTripCost } from '../hooks/useTripCost';
 import { useTripSpending } from '../hooks/useTripSpending';
@@ -61,6 +62,12 @@ export default function TripDetailPage() {
     failed: spendingFailed,
     reload: reloadSpending,
   } = useTripSpending(canEditItinerary ? trip?.id : undefined);
+
+  // The AI reorganization (A2) is the creator's, and only makes sense with activities. They are
+  // added on other pages, so coming back from them mounts this one and asks again.
+  const { hasActivities, reload: reloadHasActivities } = useHasActivities(
+    isCreator ? trip.id : undefined,
+  );
 
   // Rethrown so the route's error page (inside the layout) is shown.
   if (error) throw error;
@@ -170,10 +177,12 @@ export default function TripDetailPage() {
         <ItinerarySection
           trip={trip}
           canEdit={canEditItinerary}
+          canReorganize={hasActivities}
           onActivityDeleted={() => {
             reloadConflicts();
             reloadCost();
             reloadSpending();
+            reloadHasActivities();
             setLogVersion((version) => version + 1);
           }}
         />

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { renderRoutes } from '../renderHelpers';
 import { getActivityLog } from '../services/activityLogService';
 import {
+  createActivity,
   deleteActivity,
   getActivities,
   getTripCost,
@@ -24,6 +25,7 @@ import {
   tripOf,
 } from '../testHelpers';
 import type { User } from '../types';
+import ActivityFormPage from './ActivityFormPage';
 import TripDetailPage from './TripDetailPage';
 
 vi.mock('../services/tripService', () => ({
@@ -34,6 +36,8 @@ vi.mock('../services/tripService', () => ({
 vi.mock('../services/activityLogService', () => ({ getActivityLog: vi.fn() }));
 vi.mock('../services/activityService', () => ({
   getActivities: vi.fn(),
+  createActivity: vi.fn(),
+  applyActivityImage: vi.fn(),
   deleteActivity: vi.fn(),
   getTripCost: vi.fn(),
   getTripSpending: vi.fn(),
@@ -840,5 +844,72 @@ describe('I5 TripDetailPage spending charts', () => {
       ),
     ).toBeInTheDocument();
     expect(getTripSpending).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('A2 TripDetailPage link to the AI reorganization', () => {
+  const LINK = { name: 'Reorganizar con IA' };
+  const museum = activityOf({ id: 3, tripId: 5, name: 'Museo', date: '2027-07-10' });
+
+  beforeEach(() => {
+    vi.mocked(createActivity).mockReset();
+    vi.mocked(getTrip).mockResolvedValue(trip);
+    vi.mocked(getActivities).mockResolvedValue(pageOf([museum]));
+  });
+
+  test('the creator of a trip with activities has it', async () => {
+    renderRoutes(routes, '/trips/5');
+
+    expect(await screen.findByRole('link', LINK)).toHaveAttribute(
+      'href',
+      '/trips/5/ai-reorganization',
+    );
+  });
+
+  test.each<[string, User]>([
+    ['a participant', { ...ANA, id: ANA.id + 1 }],
+    ['the administrator', { ...ANA, id: 9, role: 'ADMIN' }],
+  ])('%s does not have it', async (_, user) => {
+    renderRoutes(routes, '/trips/5', user);
+    await screen.findByText('Museo');
+
+    expect(screen.queryByRole('link', LINK)).not.toBeInTheDocument();
+  });
+
+  test('it appears after the first activity is created', async () => {
+    vi.mocked(getActivities).mockResolvedValue(pageOf([]));
+    vi.mocked(createActivity).mockImplementation(() => {
+      vi.mocked(getActivities).mockResolvedValue(pageOf([museum]));
+      return Promise.resolve(museum);
+    });
+    renderRoutes(
+      [...routes, { path: '/trips/:tripId/activities/new', element: <ActivityFormPage /> }],
+      '/trips/5',
+    );
+    await screen.findByText('No hay actividades este día', { exact: false });
+    expect(screen.queryByRole('link', LINK)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Nueva actividad' }));
+    fireEvent.change(await screen.findByLabelText('Nombre de la actividad'), {
+      target: { value: 'Museo' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear actividad' }));
+
+    expect(await screen.findByRole('link', LINK)).toBeInTheDocument();
+    expect(createActivity).toHaveBeenCalledOnce();
+  });
+
+  test('it disappears when the last activity is deleted', async () => {
+    vi.mocked(deleteActivity).mockImplementation(() => {
+      vi.mocked(getActivities).mockResolvedValue(pageOf([]));
+      return Promise.resolve();
+    });
+    renderRoutes(routes, '/trips/5');
+    await screen.findByRole('link', LINK);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar Museo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar actividad' }));
+
+    await waitFor(() => expect(screen.queryByRole('link', LINK)).not.toBeInTheDocument());
   });
 });
