@@ -232,6 +232,18 @@ class ActivityServiceUnitTest {
     verifyNoInteractions(activityRepository);
   }
 
+  @Test
+  @Tag("A2")
+  void findAllInOrderReturnsTheWholeItineraryOfAReadableTrip() {
+    List<Activity> found = List.of(activity(5L), activity(6L));
+    when(activityRepository.findByTripIdOrderByDateAscStartTimeAscIdAsc(1L)).thenReturn(found);
+
+    assertThat(activityService.findAllInOrder(1L))
+        .extracting(ActivityDTO::id)
+        .containsExactly(5L, 6L);
+    verify(tripAccessService).findForRead(1L);
+  }
+
   // --- create ---
 
   @Test

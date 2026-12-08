@@ -106,6 +106,21 @@ public class ActivityService {
             .map(activity -> ActivityDTO.from(activity).withoutAuthorName()));
   }
 
+  /**
+   * Every activity of the trip in time order, not paginated: for the AI reorganization (A2), which
+   * needs the whole itinerary.
+   *
+   * @throws ResourceNotFoundException no trip has that id
+   * @throws ForbiddenException the user may not see the trip
+   */
+  @Transactional(readOnly = true)
+  public List<ActivityDTO> findAllInOrder(Long tripId) {
+    tripAccessService.findForRead(tripId);
+    return activityRepository.findByTripIdOrderByDateAscStartTimeAscIdAsc(tripId).stream()
+        .map(ActivityDTO::from)
+        .toList();
+  }
+
   /** The first activity of each of the first three days of the trips, in a single query. */
   @Transactional(readOnly = true)
   public List<FirstActivityDTO> findFirstActivities(Collection<Long> tripIds) {
