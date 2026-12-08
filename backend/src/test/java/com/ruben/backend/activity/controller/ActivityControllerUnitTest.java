@@ -6,6 +6,8 @@ import static org.mockito.Mockito.when;
 
 import com.ruben.backend.activity.dto.ActivityDTO;
 import com.ruben.backend.activity.dto.ActivityRequest;
+import com.ruben.backend.activity.dto.ReorganizationRequest;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.dto.TripCostDTO;
 import com.ruben.backend.activity.dto.TripSpendingDTO;
 import com.ruben.backend.activity.entity.ActivityCategory;
@@ -175,5 +177,15 @@ class ActivityControllerUnitTest {
 
     assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
     verify(activityService).deleteImage(3L, 5L);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleReturnsTheActivitiesOfTheService() {
+    ScheduleChangeRequest change = new ScheduleChangeRequest(5L, DAY, null, null);
+    when(activityService.reschedule(3L, List.of(change))).thenReturn(List.of(ACTIVITY));
+
+    assertThat(controller.rescheduleActivities(3L, new ReorganizationRequest(List.of(change))))
+        .containsExactly(ACTIVITY);
   }
 }

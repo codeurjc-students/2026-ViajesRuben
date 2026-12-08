@@ -8,9 +8,12 @@ import com.ruben.backend.DatabaseCleaner;
 import com.ruben.backend.TestcontainersConfiguration;
 import com.ruben.backend.activity.dto.ActivityDTO;
 import com.ruben.backend.activity.dto.ActivityRequest;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.service.ActivityService;
 import com.ruben.backend.aiproposal.dto.ScheduleChangeDTO;
+import com.ruben.backend.common.error.BadRequestException;
 import com.ruben.backend.common.error.ConflictException;
+import com.ruben.backend.common.error.ResourceNotFoundException;
 import com.ruben.backend.common.security.TripMateUserDetails;
 import com.ruben.backend.common.security.TripMateUserDetailsService;
 import com.ruben.backend.trip.dto.TripDTO;
@@ -21,6 +24,7 @@ import com.ruben.backend.user.dto.UserDTO;
 import com.ruben.backend.user.service.UserService;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,5 +117,69 @@ class ReorganizationServiceIntegrationTest {
         .isInstanceOf(ConflictException.class);
 
     assertThat(jdbcTemplate.queryForObject("select count(*) from ai_request", Long.class)).isZero();
+  }
+
+  private static ScheduleChangeRequest moveTo(ActivityDTO activity, LocalDate date, String start) {
+    LocalTime time = LocalTime.parse(start);
+    return new ScheduleChangeRequest(activity.id(), date, time, time.plusHours(1));
+  }
+
+  private long editEntries() {
+    return jdbcTemplate.queryForObject(
+        "select count(*) from activity_log_entry where action = 'UPDATED'", Long.class);
+  }
+
+  private LocalTime startOf(ActivityDTO activity) {
+    return activityService.findById(trip.id(), activity.id()).startTime();
+  }
+
+  @Test
+  void applyingChangesTheActivitiesAndLogsOneEditForEach() {
+    ActivityDTO museum = add("Museum", "10:00", "12:00");
+    ActivityDTO lunch = add("Lunch", "11:00", "13:00");
+
+    activityService.reschedule(
+        trip.id(), List.of(moveTo(museum, END, "08:00"), moveTo(lunch, END, "09:00")));
+
+    assertThat(activityService.findAllInOrder(trip.id()))
+        .extracting(ActivityDTO::name, ActivityDTO::date, ActivityDTO::startTime)
+        .containsExactly(
+            tuple("Museum", END, LocalTime.of(8, 0)), tuple("Lunch", END, LocalTime.of(9, 0)));
+    assertThat(editEntries()).isEqualTo(2);
+  }
+
+  @Test
+  void anActivityOfAnotherTripChangesNothing() {
+    ActivityDTO museum = add("Museum", "10:00", "12:00");
+    TripDTO other = tripService.create(new TripRequest("Paris", "Paris", START, END, null, null));
+    ActivityDTO foreign =
+        activityService.create(
+            other.id(), new ActivityRequest("Louvre", START, null, null, null, null, null, null));
+
+    assertThatThrownBy(
+            () ->
+                activityService.reschedule(
+                    trip.id(),
+                    List.of(moveTo(museum, END, "08:00"), moveTo(foreign, END, "09:00"))))
+        .isInstanceOf(ResourceNotFoundException.class);
+
+    assertThat(startOf(museum)).isEqualTo(LocalTime.of(10, 0));
+    assertThat(editEntries()).isZero();
+  }
+
+  @Test
+  void aDateOutsideTheTripChangesNothing() {
+    ActivityDTO museum = add("Museum", "10:00", "12:00");
+    ActivityDTO lunch = add("Lunch", "11:00", "13:00");
+
+    assertThatThrownBy(
+            () ->
+                activityService.reschedule(
+                    trip.id(),
+                    List.of(moveTo(museum, END, "08:00"), moveTo(lunch, END.plusDays(1), "09:00"))))
+        .isInstanceOf(BadRequestException.class);
+
+    assertThat(startOf(museum)).isEqualTo(LocalTime.of(10, 0));
+    assertThat(editEntries()).isZero();
   }
 }

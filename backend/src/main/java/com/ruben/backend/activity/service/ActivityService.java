@@ -5,6 +5,7 @@ import com.ruben.backend.activity.dto.ActivityRequest;
 import com.ruben.backend.activity.dto.DayCostDTO;
 import com.ruben.backend.activity.dto.DaySpendingDTO;
 import com.ruben.backend.activity.dto.FirstActivityDTO;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.dto.TripCostDTO;
 import com.ruben.backend.activity.dto.TripSpendingDTO;
 import com.ruben.backend.activity.entity.Activity;
@@ -28,6 +29,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -213,7 +215,7 @@ public class ActivityService {
   @Transactional
   public ActivityDTO create(Long tripId, ActivityRequest request) {
     Trip trip = tripAccessService.findForItineraryWrite(tripId);
-    checkDateInsideTrip(trip, request);
+    checkDateInsideTrip(trip, request.date());
     Activity activity =
         new Activity(
             trip,
@@ -244,7 +246,7 @@ public class ActivityService {
   public ActivityDTO update(Long tripId, Long id, ActivityRequest request) {
     Trip trip = tripAccessService.findForItineraryWrite(tripId);
     Activity activity = findActivity(tripId, id);
-    checkDateInsideTrip(trip, request);
+    checkDateInsideTrip(trip, request.date());
     List<String> changedFields = ActivityFieldChanges.between(activity, request);
     activity.setName(request.name().trim());
     activity.setDate(request.date());
@@ -253,6 +255,45 @@ public class ActivityService {
     activityLogService.recordUpdated(trip, activity, changedFields);
     log.info("Activity {} of trip {} updated", id, tripId);
     return ActivityDTO.from(activity);
+  }
+
+  /**
+   * Changes the date and times of several activities of the trip, all of them or none (A2). Only
+   * the creator. Every change is checked before any is made; one that changes nothing is skipped,
+   * and each of the others is logged as an edit.
+   *
+   * @return the activities of the changes, in the same order
+   * @throws ResourceNotFoundException no such trip, or one of the activities is not of it
+   * @throws ForbiddenException the user is not the creator of the trip
+   * @throws BadRequestException an activity appears twice, or a date is outside the trip's dates
+   */
+  @Transactional
+  public List<ActivityDTO> reschedule(Long tripId, List<ScheduleChangeRequest> changes) {
+    Trip trip = tripAccessService.findForWrite(tripId);
+    if (changes.stream().map(ScheduleChangeRequest::activityId).distinct().count()
+        < changes.size()) {
+      throw new BadRequestException("An activity appears more than once");
+    }
+    Map<ScheduleChangeRequest, Activity> activities = new LinkedHashMap<>();
+    for (ScheduleChangeRequest change : changes) {
+      activities.put(change, findActivity(tripId, change.activityId()));
+      checkDateInsideTrip(trip, change.date());
+    }
+    activities.forEach((change, activity) -> reschedule(trip, activity, change));
+    log.info("{} activities of trip {} rescheduled", changes.size(), tripId);
+    return activities.values().stream().map(ActivityDTO::from).toList();
+  }
+
+  private void reschedule(Trip trip, Activity activity, ScheduleChangeRequest change) {
+    List<String> changedFields = ActivityFieldChanges.ofSchedule(activity, change);
+    if (changedFields.isEmpty()) {
+      return;
+    }
+    activity.setDate(change.date());
+    activity.setStartTime(change.startTime());
+    activity.setEndTime(change.endTime());
+    activityRepository.saveAndFlush(activity);
+    activityLogService.recordUpdated(trip, activity, changedFields);
   }
 
   /**
@@ -379,8 +420,8 @@ public class ActivityService {
         .orElseThrow(() -> new ResourceNotFoundException("Activity not found"));
   }
 
-  private static void checkDateInsideTrip(Trip trip, ActivityRequest request) {
-    if (request.date().isBefore(trip.getStartDate()) || request.date().isAfter(trip.getEndDate())) {
+  private static void checkDateInsideTrip(Trip trip, LocalDate date) {
+    if (date.isBefore(trip.getStartDate()) || date.isAfter(trip.getEndDate())) {
       throw new BadRequestException("The date is outside the trip's dates");
     }
   }

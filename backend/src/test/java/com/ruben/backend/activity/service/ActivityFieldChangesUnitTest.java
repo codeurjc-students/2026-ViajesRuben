@@ -3,6 +3,7 @@ package com.ruben.backend.activity.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ruben.backend.activity.dto.ActivityRequest;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.entity.Activity;
 import com.ruben.backend.activity.entity.ActivityCategory;
 import com.ruben.backend.trip.entity.Trip;
@@ -262,5 +263,19 @@ class ActivityFieldChangesUnitTest {
     assertThat(ActivityFieldChanges.blankToNull(null)).isNull();
     assertThat(ActivityFieldChanges.blankToNull("  \t ")).isNull();
     assertThat(ActivityFieldChanges.blankToNull("  Piazza ")).isEqualTo("Piazza");
+  }
+
+  @Test
+  @Tag("A2")
+  void aScheduleChangeReportsOnlyTheDateAndTimesThatDiffer() {
+    assertThat(
+            ActivityFieldChanges.ofSchedule(
+                activity,
+                new ScheduleChangeRequest(1L, DAY, LocalTime.of(10, 0), LocalTime.of(12, 30))))
+        .isEmpty();
+    assertThat(
+            ActivityFieldChanges.ofSchedule(
+                activity, new ScheduleChangeRequest(1L, DAY.plusDays(1), null, null)))
+        .containsExactly("date", "startTime", "endTime");
   }
 }
