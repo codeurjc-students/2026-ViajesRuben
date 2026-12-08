@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Chooses the AI provider from the configuration: Gemini with a key, the fake one without it. */
 @Configuration
@@ -22,10 +23,10 @@ public class AiConfig {
   private static final Duration READ_TIMEOUT = Duration.ofSeconds(60);
 
   @Bean
-  AiClient aiClient(AiProperties properties) {
+  AiClient aiClient(AiProperties properties, JsonMapper jsonMapper) {
     if (!StringUtils.hasText(properties.apiKey())) {
       log.info("AI provider: fake (AI_API_KEY is empty)");
-      return new FakeAiClient();
+      return new FakeAiClient(jsonMapper);
     }
     log.info("AI provider: Gemini (model {})", properties.model());
     SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();

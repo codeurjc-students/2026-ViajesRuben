@@ -1,6 +1,7 @@
 package com.ruben.backend.activity.service;
 
 import com.ruben.backend.activity.dto.ActivityRequest;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.entity.Activity;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -36,6 +37,15 @@ final class ActivityFieldChanges {
     addIf(changed, "endTime", !Objects.equals(activity.getEndTime(), request.endTime()));
     addIf(changed, "cost", differentCost(activity.getCost(), request.cost()));
     addIf(changed, "category", activity.getCategory() != request.category());
+    return changed;
+  }
+
+  /** The same for a change that only moves the activity (A2). */
+  static List<String> ofSchedule(Activity activity, ScheduleChangeRequest change) {
+    List<String> changed = new ArrayList<>();
+    addIf(changed, "date", !Objects.equals(activity.getDate(), change.date()));
+    addIf(changed, "startTime", !Objects.equals(activity.getStartTime(), change.startTime()));
+    addIf(changed, "endTime", !Objects.equals(activity.getEndTime(), change.endTime()));
     return changed;
   }
 

@@ -2,6 +2,7 @@ package com.ruben.backend.activity.controller;
 
 import com.ruben.backend.activity.dto.ActivityDTO;
 import com.ruben.backend.activity.dto.ActivityRequest;
+import com.ruben.backend.activity.dto.ReorganizationRequest;
 import com.ruben.backend.activity.dto.TripCostDTO;
 import com.ruben.backend.activity.dto.TripSpendingDTO;
 import com.ruben.backend.activity.service.ActivityService;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.List;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -27,6 +29,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -251,6 +254,38 @@ public class ActivityController {
       @PathVariable Long activityId,
       @Valid @RequestBody ActivityRequest request) {
     return activityService.update(tripId, activityId, request);
+  }
+
+  @Operation(
+      summary = "Reschedule several activities",
+      description =
+          "The apply step of the AI reorganization (A2), for the trip's creator only. Changes the"
+              + " date and times of the listed activities, all of them or none; their other fields"
+              + " and the other activities are not touched. Each activity that really changes gets"
+              + " one line in the change log.")
+  @ApiResponse(responseCode = "200", description = "The listed activities, as they are now")
+  @ApiResponse(
+      responseCode = "400",
+      description =
+          "No changes, invalid fields or times, an activity listed twice, or a date outside the"
+              + " trip's dates",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "401",
+      description = NOT_LOGGED_IN,
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "403",
+      description = "Only the trip's creator may do it",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @ApiResponse(
+      responseCode = "404",
+      description = "No trip has that id, or one of the activities is not of it",
+      content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+  @PatchMapping
+  public List<ActivityDTO> rescheduleActivities(
+      @PathVariable Long tripId, @Valid @RequestBody ReorganizationRequest request) {
+    return activityService.reschedule(tripId, request.changes());
   }
 
   @Operation(

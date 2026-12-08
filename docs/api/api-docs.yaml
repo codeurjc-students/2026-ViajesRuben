@@ -1589,6 +1589,62 @@ paths:
             "*/*":
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - activity-controller
+      summary: Reschedule several activities
+      description: >-
+        The apply step of the AI reorganization (A2), for the trip's creator only.
+        Changes the date and times of the listed activities, all of them or none; their
+        other fields and the other activities are not touched. Each activity that really
+        changes gets one line in the change log.
+      operationId: rescheduleActivities
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReorganizationRequest"
+        required: true
+      responses:
+        "200":
+          description: "The listed activities, as they are now"
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityDTO"
+        "400":
+          description: "No changes, invalid fields or times, an activity listed twice, or a date outside the trip's dates"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: "Not logged in"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Only the trip's creator may do it"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No trip has that id, or one of the activities is not of it"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /api/v1/trips/public/{id}/copies:
     post:
       tags:
@@ -2584,10 +2640,11 @@ paths:
       tags:
         - admin-metrics-controller
       summary: Get the platform totals
-      description:
-        "Administrator only. The total number of users (regular accounts,\
-        \ blocked ones included, the administrator not counted), of trips (published\
-        \ or not) and of activities. Not paginated: it is three numbers."
+      description: >-
+        Administrator only. The total number of users (regular accounts, blocked ones
+        included, the administrator not counted), of trips (published or not), of
+        activities and of requests to the AI (failed ones included). Not paginated: it
+        is four numbers.
       operationId: getMetrics
       responses:
         "200":
@@ -2735,6 +2792,69 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "503":
           description: "The AI service failed, or none of its proposals is valid"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/trips/{tripId}/ai-reorganization:
+    post:
+      tags:
+        - reorganization-controller
+      summary: Propose a reorganization of the itinerary with AI
+      description: >-
+        The trip's creator only. The AI proposes new dates and times for existing
+        activities, taking the detected conflicts into account; it never adds, removes or
+        renames an activity, nor changes its cost. The answer is 200 and not 201 because
+        nothing is created or changed: the proposal is not saved. Each change has the
+        current and the proposed date and times, and the list is empty when no change is
+        proposed. It can take several seconds.
+      operationId: propose
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: "The proposed changes, possibly none"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ReorganizationDTO"
+        "401":
+          description: "Not logged in"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "Only the trip's creator may do it"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "No trip has that id"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "The trip has no activities"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "The usage limit of the AI service is reached"
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "The AI service failed, or its answer is not valid"
           content:
             "*/*":
               schema:
@@ -3494,6 +3614,9 @@ components:
         activities:
           type: integer
           format: int64
+        aiRequests:
+          type: integer
+          format: int64
     ProposalRequest:
       type: object
       properties:
@@ -3548,3 +3671,68 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ActivityProposalDTO"
+    ReorganizationRequest:
+      type: object
+      properties:
+        changes:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/ScheduleChangeRequest"
+      required:
+        - changes
+    ScheduleChangeRequest:
+      type: object
+      description: >-
+        When one activity takes place from now on; null times mean no time. An end needs
+        a start and must be after it.
+      properties:
+        activityId:
+          type: integer
+          format: int64
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time-local
+        endTime:
+          type: string
+          format: time-local
+      required:
+        - activityId
+        - date
+    ReorganizationDTO:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleChangeDTO"
+    ScheduleChangeDTO:
+      type: object
+      description: A change that the AI proposes to one activity. It is not saved.
+      properties:
+        activityId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        currentDate:
+          type: string
+          format: date
+        currentStartTime:
+          type: string
+          format: time-local
+        currentEndTime:
+          type: string
+          format: time-local
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time-local
+        endTime:
+          type: string
+          format: time-local

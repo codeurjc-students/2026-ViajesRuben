@@ -1,15 +1,25 @@
 package com.ruben.backend.ai.client;
 
 import com.ruben.backend.ai.entity.AiRequestType;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Provider without network and with fixed answers, used by the tests and when there is no API key.
+ * Provider without network and with deterministic answers, used by the tests and when there is no
+ * API key.
  */
 public class FakeAiClient implements AiClient {
 
   static final String MODEL = "fake";
   static final String TEXT_ANSWER = "This is an answer from the fake AI provider.";
-  static final String JSON_ANSWER = "{}";
 
   /**
    * The itinerary proposals of any trip: days 1 and 2 only, so that they fit in every trip that
@@ -30,13 +40,77 @@ public class FakeAiClient implements AiClient {
       ]}
       """;
 
+  private static final int FIRST_MINUTE = 8 * 60;
+  private static final int LAST_MINUTE = 23 * 60 + 59;
+  private static final int DEFAULT_MINUTES = 60;
+
+  private final JsonMapper jsonMapper;
+
+  public FakeAiClient(JsonMapper jsonMapper) {
+    this.jsonMapper = jsonMapper;
+  }
+
   @Override
   public String generate(
       AiRequestType type, String systemInstruction, String userPrompt, boolean jsonResponse) {
     if (!jsonResponse) {
       return TEXT_ANSWER;
     }
-    return type == AiRequestType.GENERATE ? GENERATE_JSON_ANSWER : JSON_ANSWER;
+    return type == AiRequestType.GENERATE ? GENERATE_JSON_ANSWER : reorganization(userPrompt);
+  }
+
+  /**
+   * Moves every activity with a conflict to the last day of the trip, one after another, from 08:00
+   * or from the end of what that day already has. Each keeps its length (an hour without times). No
+   * change is given for what would not fit before midnight, nor for a prompt that cannot be read.
+   */
+  private String reorganization(String userPrompt) {
+    List<Map<String, Object>> changes = new ArrayList<>();
+    try {
+      JsonNode prompt = jsonMapper.readTree(userPrompt);
+      long days = prompt.path("days").asLong(0);
+      int next = FIRST_MINUTE;
+      for (JsonNode activity : prompt.path("activities")) {
+        if (activity.path("conflicts").isEmpty()
+            && activity.path("day").asLong(0) == days
+            && activity.path("endTime").isString()) {
+          next = Math.max(next, minuteOf(activity.path("endTime")));
+        }
+      }
+      for (JsonNode activity : prompt.path("activities")) {
+        if (activity.path("conflicts").isEmpty()) {
+          continue;
+        }
+        int end = next + minutesOf(activity);
+        if (end > LAST_MINUTE) {
+          break;
+        }
+        Map<String, Object> change = new LinkedHashMap<>();
+        change.put("activityId", activity.path("id").asLong(0));
+        change.put("day", days);
+        change.put("startTime", format(next));
+        change.put("endTime", format(end));
+        changes.add(change);
+        next = end;
+      }
+    } catch (JacksonException e) {
+      changes.clear();
+    }
+    return jsonMapper.writeValueAsString(Map.of("changes", changes));
+  }
+
+  private static int minutesOf(JsonNode activity) {
+    JsonNode start = activity.path("startTime");
+    JsonNode end = activity.path("endTime");
+    return start.isString() && end.isString() ? minuteOf(end) - minuteOf(start) : DEFAULT_MINUTES;
+  }
+
+  private static int minuteOf(JsonNode time) {
+    return (int) ChronoUnit.MINUTES.between(LocalTime.MIN, LocalTime.parse(time.stringValue()));
+  }
+
+  private static String format(int minute) {
+    return LocalTime.MIN.plusMinutes(minute).format(DateTimeFormatter.ofPattern("HH:mm"));
   }
 
   @Override

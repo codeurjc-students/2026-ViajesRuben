@@ -2,6 +2,7 @@ package com.ruben.backend.ai.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,7 +34,15 @@ class AiServiceUnitTest {
   @BeforeEach
   void setUp() {
     service = new AiService(aiClient, requestRepository);
-    when(aiClient.model()).thenReturn("test-model");
+    lenient().when(aiClient.model()).thenReturn("test-model");
+  }
+
+  @Test
+  @Tag("I6")
+  void countRequestsCountsEveryStoredRequest() {
+    when(requestRepository.count()).thenReturn(4L);
+
+    assertThat(service.countRequests()).isEqualTo(4L);
   }
 
   @Test

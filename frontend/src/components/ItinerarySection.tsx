@@ -18,6 +18,8 @@ interface ItinerarySectionProps {
    * (I4), which the page that shows the trip has already worked out. Anyone else only reads.
    */
   canEdit?: boolean;
+  /** Whether to offer the AI reorganization (A2): to the creator of a trip with activities. */
+  canReorganize?: boolean;
   /** Called after an activity was deleted, e.g. to refresh the trip's conflicts. */
   onActivityDeleted?: () => void;
   /** A public itinerary: read from the public endpoints and never editable, not even by its creator. */
@@ -31,6 +33,7 @@ interface ItinerarySectionProps {
 export default function ItinerarySection({
   trip,
   canEdit = false,
+  canReorganize = false,
   onActivityDeleted,
   publicPreview = false,
 }: Readonly<ItinerarySectionProps>) {
@@ -54,6 +57,11 @@ export default function ItinerarySection({
             <Link to={`/trips/${trip.id}/ai-generator`} className="btn btn-outline-primary">
               Proponer con IA
             </Link>
+            {canReorganize && (
+              <Link to={`/trips/${trip.id}/ai-reorganization`} className="btn btn-outline-primary">
+                Reorganizar con IA
+              </Link>
+            )}
             <Link to={`/trips/${trip.id}/activities/new?day=${day}`} className="btn btn-primary">
               Nueva actividad
             </Link>

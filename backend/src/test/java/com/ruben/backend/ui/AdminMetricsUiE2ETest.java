@@ -21,6 +21,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 @Tag("I6")
+@Tag("A2")
 class AdminMetricsUiE2ETest {
 
   private static final String PASSWORD = "secret-pass";
@@ -128,7 +129,7 @@ class AdminMetricsUiE2ETest {
   // --- tests ---
 
   @Test
-  void adminOpensThePanelFromTheHeaderAndSeesTheThreeTotals() {
+  void adminOpensThePanelFromTheHeaderAndSeesTheFourTotals() {
     // The totals before: whatever the database holds.
     logInAsAdmin();
     click(By.xpath("//a[normalize-space()='Panel']"));
@@ -136,14 +137,16 @@ class AdminMetricsUiE2ETest {
     wait.until(
         ExpectedConditions.textToBePresentInElementLocated(
             By.tagName("h1"), "Panel de administración"));
-    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 3));
+    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
     List<WebElement> before = driver.findElements(CARD);
     assertThat(before.get(0).getText()).contains("Usuarios");
     assertThat(before.get(1).getText()).contains("Viajes");
     assertThat(before.get(2).getText()).contains("Actividades");
+    assertThat(before.get(3).getText()).contains("Peticiones de IA");
     long usersBefore = numberOf(before.get(0));
     long tripsBefore = numberOf(before.get(1));
     long activitiesBefore = numberOf(before.get(2));
+    long aiRequestsBefore = numberOf(before.get(3));
     logOut();
 
     // One new user with one new trip and no activity.
@@ -155,11 +158,12 @@ class AdminMetricsUiE2ETest {
     logIn(ADMIN_EMAIL, ADMIN_PASSWORD);
     wait.until(ExpectedConditions.urlContains("/trips"));
     click(By.xpath("//a[normalize-space()='Panel']"));
-    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 3));
+    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
     List<WebElement> after = driver.findElements(CARD);
     assertThat(numberOf(after.get(0))).isEqualTo(usersBefore + 1);
     assertThat(numberOf(after.get(1))).isEqualTo(tripsBefore + 1);
     assertThat(numberOf(after.get(2))).isEqualTo(activitiesBefore);
+    assertThat(numberOf(after.get(3))).isGreaterThanOrEqualTo(aiRequestsBefore);
     assertThat(driver.findElement(MAIN).getText()).doesNotContain("Cargando");
   }
 
@@ -167,14 +171,14 @@ class AdminMetricsUiE2ETest {
   void theLinksOfThePanelOpenTheUserAndTripManagementPages() {
     logInAsAdmin();
     click(By.xpath("//a[normalize-space()='Panel']"));
-    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 3));
+    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
 
     click(By.xpath("//main//a[normalize-space()='Gestionar usuarios']"));
     wait.until(ExpectedConditions.urlContains("/admin/users"));
     wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("admin-users-search")));
 
     click(By.xpath("//a[normalize-space()='Panel']"));
-    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 3));
+    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
     click(By.xpath("//main//a[normalize-space()='Moderar viajes']"));
     wait.until(ExpectedConditions.urlContains("/admin/trips"));
     wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("admin-trips-search")));
@@ -198,7 +202,7 @@ class AdminMetricsUiE2ETest {
     logInAsAdmin();
     driver.manage().window().setSize(new Dimension(375, 812));
     driver.get(baseUrl + "/admin");
-    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 3));
+    wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
 
     List<WebElement> cards = driver.findElements(CARD);
     // One column: the same left edge, each card below the previous one.

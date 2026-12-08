@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { newUser, sendCookie, sessionCookie } from '../integrationHelpers';
 import { getMetrics } from './adminMetricsService';
+import { generateProposals } from './aiProposalService';
 import { createTrip } from './tripService';
 
 // The development administrator (ADMIN_EMAIL / ADMIN_PASSWORD_HASH defaults), as in CI.
@@ -28,27 +29,28 @@ describe('I6 adminMetricsService against the REST API', () => {
     await expect(getMetrics()).rejects.toMatchObject({ status: 403 });
   });
 
-  test('the administrator reads the three totals as numbers', async () => {
+  test('the administrator reads the four totals as numbers', async () => {
     await asAdmin();
 
     const metrics = await getMetrics();
 
-    expect(Object.keys(metrics).sort()).toEqual(['activities', 'trips', 'users']);
+    expect(Object.keys(metrics).sort()).toEqual(['activities', 'aiRequests', 'trips', 'users']);
     expect(Number.isInteger(metrics.users)).toBe(true);
     expect(Number.isInteger(metrics.trips)).toBe(true);
     expect(Number.isInteger(metrics.activities)).toBe(true);
+    expect(Number.isInteger(metrics.aiRequests)).toBe(true);
   });
 
   // The integration files run in parallel against the same backend, so the totals can grow by
   // more than this test's own rows: the exact deltas are checked by the sequential REST API test.
-  test('a new user and a new trip are counted', async () => {
+  test('a new user, a new trip and an AI request are counted', async () => {
     await asAdmin();
     const before = await getMetrics();
 
     // A second spy on fetch would call itself, so drop the administrator's cookie first.
     vi.restoreAllMocks();
     await newUser();
-    await createTrip({
+    const trip = await createTrip({
       name: `Métricas ${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
       destination: 'Cifras',
       startDate: '2027-05-01',
@@ -56,11 +58,13 @@ describe('I6 adminMetricsService against the REST API', () => {
       budget: null,
       description: null,
     });
+    await generateProposals(trip.id, 'Museos');
     await asAdmin();
     const after = await getMetrics();
 
     expect(after.users).toBeGreaterThanOrEqual(before.users + 1);
     expect(after.trips).toBeGreaterThanOrEqual(before.trips + 1);
     expect(after.activities).toBeGreaterThanOrEqual(before.activities);
+    expect(after.aiRequests).toBeGreaterThanOrEqual(before.aiRequests + 1);
   });
 });

@@ -16,8 +16,8 @@ beforeEach(() => {
 });
 
 describe('I6 AdminDashboardPage', () => {
-  test('shows the title, a loading spinner and then the three totals', async () => {
-    vi.mocked(getMetrics).mockResolvedValue({ users: 3, trips: 5, activities: 12 });
+  test('shows the title, a loading spinner and then the four totals', async () => {
+    vi.mocked(getMetrics).mockResolvedValue({ users: 3, trips: 5, activities: 12, aiRequests: 7 });
 
     renderAsUser(<AdminDashboardPage />, ADMIN, '/admin');
 
@@ -26,29 +26,37 @@ describe('I6 AdminDashboardPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Cargando métricas…')).toBeInTheDocument();
     const cards = await screen.findAllByRole('listitem');
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
     expect(within(cards[0]).getByRole('heading', { name: 'Usuarios' })).toBeInTheDocument();
     expect(within(cards[0]).getByText('3')).toBeInTheDocument();
     expect(within(cards[1]).getByRole('heading', { name: 'Viajes' })).toBeInTheDocument();
     expect(within(cards[1]).getByText('5')).toBeInTheDocument();
     expect(within(cards[2]).getByRole('heading', { name: 'Actividades' })).toBeInTheDocument();
     expect(within(cards[2]).getByText('12')).toBeInTheDocument();
+    expect(within(cards[3]).getByRole('heading', { name: 'Peticiones de IA' })).toBeInTheDocument();
+    expect(within(cards[3]).getByText('7')).toBeInTheDocument();
     expect(screen.queryByText('Cargando métricas…')).not.toBeInTheDocument();
     expect(getMetrics).toHaveBeenCalledOnce();
   });
 
   test('writes the big numbers with the Spanish thousands separator and shows a zero', async () => {
-    vi.mocked(getMetrics).mockResolvedValue({ users: 0, trips: 12345, activities: 1234567 });
+    vi.mocked(getMetrics).mockResolvedValue({
+      users: 0,
+      trips: 12345,
+      activities: 1234567,
+      aiRequests: 4321,
+    });
 
     renderAsUser(<AdminDashboardPage />, ADMIN, '/admin');
 
     expect(await screen.findByText('0')).toBeInTheDocument();
     expect(screen.getByText('12.345')).toBeInTheDocument();
     expect(screen.getByText('1.234.567')).toBeInTheDocument();
+    expect(screen.getByText('4321')).toBeInTheDocument();
   });
 
   test('links to the user management and the trip moderation pages', async () => {
-    vi.mocked(getMetrics).mockResolvedValue({ users: 3, trips: 5, activities: 12 });
+    vi.mocked(getMetrics).mockResolvedValue({ users: 3, trips: 5, activities: 12, aiRequests: 7 });
 
     renderAsUser(<AdminDashboardPage />, ADMIN, '/admin');
     await screen.findAllByRole('listitem');

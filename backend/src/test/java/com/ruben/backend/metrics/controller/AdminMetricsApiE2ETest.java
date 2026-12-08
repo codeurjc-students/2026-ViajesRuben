@@ -3,8 +3,6 @@ package com.ruben.backend.metrics.controller;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.hasKey;
-import static org.hamcrest.Matchers.not;
 
 import com.ruben.backend.DatabaseCleaner;
 import com.ruben.backend.TestcontainersConfiguration;
@@ -29,6 +27,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Tag("I6")
+@Tag("A2")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 class AdminMetricsApiE2ETest {
@@ -128,7 +127,7 @@ class AdminMetricsApiE2ETest {
   // --- totals ---
 
   @Test
-  void theAdministratorGetsTheThreeTotalsOfKnownData() {
+  void theAdministratorGetsTheFourTotalsOfKnownData() {
     // A blocked user is still an account; an unpublished trip is still a trip.
     User bob = new User("Bob", "bob@example.com", passwordEncoder.encode(PASSWORD), Role.USER);
     bob.setStatus(UserStatus.BLOCKED);
@@ -141,6 +140,12 @@ class AdminMetricsApiE2ETest {
         .then()
         .statusCode(200);
     createActivity(anaToken, rome, "Colosseum");
+    json(anaToken)
+        .body("{\"preferences\":\"Museums\"}")
+        .post(TRIPS + "/" + rome + "/ai-proposals")
+        .then()
+        .statusCode(200);
+    json(anaToken).post(TRIPS + "/" + rome + "/ai-reorganization").then().statusCode(200);
 
     as(adminToken)
         .get(METRICS)
@@ -149,7 +154,7 @@ class AdminMetricsApiE2ETest {
         .body("users", equalTo(2))
         .body("trips", equalTo(2))
         .body("activities", equalTo(1))
-        .body("$", not(hasKey("aiRequests")));
+        .body("aiRequests", equalTo(2));
   }
 
   @Test

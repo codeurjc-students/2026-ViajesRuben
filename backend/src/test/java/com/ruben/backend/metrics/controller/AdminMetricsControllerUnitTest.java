@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @Tag("I6")
+@Tag("A2")
 @ExtendWith(MockitoExtension.class)
 class AdminMetricsControllerUnitTest {
 
@@ -22,7 +23,7 @@ class AdminMetricsControllerUnitTest {
 
   @Test
   void getMetricsReturnsTheTotalsOfTheService() {
-    PlatformMetricsDTO metrics = new PlatformMetricsDTO(3L, 5L, 12L);
+    PlatformMetricsDTO metrics = new PlatformMetricsDTO(3L, 5L, 12L, 7L);
     when(metricsService.getPlatformMetrics()).thenReturn(metrics);
 
     assertThat(controller.getMetrics()).isEqualTo(metrics);

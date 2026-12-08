@@ -28,7 +28,9 @@ class FakeProposalActivityRequestUnitTest {
 
   @Test
   void everyFakeProposalIsAValidActivityRequest() {
-    String answer = new FakeAiClient().generate(AiRequestType.GENERATE, "", "", true);
+    String answer =
+        new FakeAiClient(JsonMapper.builder().build())
+            .generate(AiRequestType.GENERATE, "", "", true);
     List<ActivityProposalDTO> proposals =
         new ProposalParser(JsonMapper.builder().build()).parse(answer, START, END);
 

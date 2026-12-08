@@ -48,6 +48,17 @@
   font-weight: 600;
 }
 
+.ai-proposal__change {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.ai-proposal__change dd {
+  margin: 0;
+}
+
 .ai-proposal__actions {
   display: flex;
   gap: 0.5rem;

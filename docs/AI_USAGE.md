@@ -511,3 +511,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills, review subagents and hooks.
 - **Context Files:** Some Claude Code configuration and a spec-driven plan for `A1`.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. The student also tested the feature by hand against the real Gemini API (several generations and an invalid key). Every part of the code and tests was reviewed and understood by the student.
+
+#### Record 5.2 — Reorganize the itinerary with AI (A2)
+
+- **Date:** 08/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help implement the feature A2: reorganizing an existing itinerary with AI, taking its conflicts into account, with manual review and acceptance.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.339; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows; modes plan → manual approval of each stage
+- **How it was used:**
+  - Used as a support agent to draft the plan for `A2` (reading the code, the two endpoints and their errors, and the five stages), and to write parts of the code, the tests of the six types, the AI requests figure of the administrator metrics, the OpenAPI and Postman entries, the documentation and the changelog entry.
+  - The student set the scope and the five stages in the request (only the creator, only dates and times change, nothing is saved until accepted, the fake provider for the tests), rejected the plan twice to change it (where the endpoint that applies the changes lives, when the link to the page appears, the known limitation to document and which tests to run), and edited and wrote by hand parts of the code, the tests and the documentation while reviewing each stage.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills, search subagents and hooks.
+- **Context Files:** Some Claude Code configuration and a spec-driven plan for `A2`.
+- **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. The student also tested the feature by hand against the real Gemini API. Every part of the code and tests was reviewed and understood by the student.

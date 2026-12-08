@@ -135,6 +135,13 @@ describe('B5 ItinerarySection', () => {
     );
   });
 
+  test('A2 the link to reorganize with AI appears only when the page allows it', async () => {
+    renderRoutes(routes, '/trips/3');
+    await screen.findByText('No hay actividades este día', { exact: false });
+
+    expect(screen.queryByRole('link', { name: 'Reorganizar con IA' })).not.toBeInTheDocument();
+  });
+
   test('anyone else sees the itinerary without buttons to change it', async () => {
     renderRoutes(readOnlyRoutes, '/trips/3?day=2027-05-02', { ...ANA, id: ANA.id + 1 });
 

@@ -26,8 +26,8 @@ public class AdminMetricsController {
       summary = "Get the platform totals",
       description =
           "Administrator only. The total number of users (regular accounts, blocked ones included,"
-              + " the administrator not counted), of trips (published or not) and of activities."
-              + " Not paginated: it is three numbers.")
+              + " the administrator not counted), of trips (published or not), of activities and of"
+              + " requests to the AI (failed ones included). Not paginated: it is four numbers.")
   @ApiResponse(responseCode = "200", description = "The platform totals")
   @ApiResponse(
       responseCode = "401",

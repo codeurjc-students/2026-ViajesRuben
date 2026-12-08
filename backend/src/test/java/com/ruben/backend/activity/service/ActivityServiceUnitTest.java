@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import com.ruben.backend.activity.dto.ActivityDTO;
 import com.ruben.backend.activity.dto.ActivityRequest;
 import com.ruben.backend.activity.dto.FirstActivityDTO;
+import com.ruben.backend.activity.dto.ScheduleChangeRequest;
 import com.ruben.backend.activity.dto.TripCostDTO;
 import com.ruben.backend.activity.entity.Activity;
 import com.ruben.backend.activity.entity.ActivityCategory;
@@ -230,6 +231,18 @@ class ActivityServiceUnitTest {
   void findFirstActivitiesWithoutTripsDoesNotQuery() {
     assertThat(activityService.findFirstActivities(List.of())).isEmpty();
     verifyNoInteractions(activityRepository);
+  }
+
+  @Test
+  @Tag("A2")
+  void findAllInOrderReturnsTheWholeItineraryOfAReadableTrip() {
+    List<Activity> found = List.of(activity(5L), activity(6L));
+    when(activityRepository.findByTripIdOrderByDateAscStartTimeAscIdAsc(1L)).thenReturn(found);
+
+    assertThat(activityService.findAllInOrder(1L))
+        .extracting(ActivityDTO::id)
+        .containsExactly(5L, 6L);
+    verify(tripAccessService).findForRead(1L);
   }
 
   // --- create ---
@@ -998,5 +1011,115 @@ class ActivityServiceUnitTest {
     assertThatThrownBy(() -> activityService.findCost(1L))
         .isInstanceOf(ResourceNotFoundException.class);
     verifyNoInteractions(activityRepository);
+  }
+
+  // --- reschedule (A2) ---
+
+  private static ScheduleChangeRequest moveTo(long id, LocalDate date, Integer startHour) {
+    return new ScheduleChangeRequest(
+        id, date, startHour == null ? null : LocalTime.of(startHour, 0), null);
+  }
+
+  private void creatorMayWrite() {
+    when(tripAccessService.findForWrite(1L)).thenReturn(trip);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleChangesOnlyDateAndTimesAndLogsTheChangedFields() {
+    creatorMayWrite();
+    Activity museum = activity(5L);
+    museum.setCost(new BigDecimal("12.00"));
+    Activity lunch = activity(6L);
+
+    List<ActivityDTO> result =
+        activityService.reschedule(
+            1L, List.of(moveTo(5L, START, 9), moveTo(6L, START.plusDays(1), 14)));
+
+    assertThat(result).extracting(ActivityDTO::id).containsExactly(5L, 6L);
+    assertThat(museum.getDate()).isEqualTo(START);
+    assertThat(museum.getStartTime()).isEqualTo(LocalTime.of(9, 0));
+    assertThat(museum.getName()).isEqualTo("Colosseum");
+    assertThat(museum.getCost()).isEqualByComparingTo("12.00");
+    verify(activityLogService).recordUpdated(trip, museum, List.of("date", "startTime"));
+    verify(activityLogService).recordUpdated(trip, lunch, List.of("startTime"));
+    verify(activityRepository).saveAndFlush(museum);
+    verify(activityRepository).saveAndFlush(lunch);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleSkipsAChangeThatChangesNothing() {
+    creatorMayWrite();
+    activity(5L);
+
+    activityService.reschedule(1L, List.of(moveTo(5L, START.plusDays(1), null)));
+
+    verify(activityRepository, never()).saveAndFlush(any());
+    verifyNoInteractions(activityLogService);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleChangesNothingWhenAnyActivityIsNotOfTheTrip() {
+    creatorMayWrite();
+    Activity museum = activity(5L);
+    when(activityRepository.findByIdAndTripId(99L, 1L)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(
+            () ->
+                activityService.reschedule(
+                    1L, List.of(moveTo(5L, START, 9), moveTo(99L, START, 11))))
+        .isInstanceOf(ResourceNotFoundException.class);
+
+    assertThat(museum.getStartTime()).isNull();
+    verify(activityRepository, never()).saveAndFlush(any());
+    verifyNoInteractions(activityLogService);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleChangesNothingWhenAnyDateIsOutsideTheTrip() {
+    creatorMayWrite();
+    Activity museum = activity(5L);
+    activity(6L);
+
+    for (LocalDate outside : List.of(START.minusDays(1), END.plusDays(1))) {
+      assertThatThrownBy(
+              () ->
+                  activityService.reschedule(
+                      1L, List.of(moveTo(5L, START, 9), moveTo(6L, outside, 11))))
+          .isInstanceOf(BadRequestException.class)
+          .hasMessage("The date is outside the trip's dates");
+    }
+
+    assertThat(museum.getStartTime()).isNull();
+    verifyNoInteractions(activityLogService);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleRejectsAnActivityListedTwice() {
+    creatorMayWrite();
+
+    assertThatThrownBy(
+            () ->
+                activityService.reschedule(
+                    1L, List.of(moveTo(5L, START, 9), moveTo(5L, START, 11))))
+        .isInstanceOf(BadRequestException.class)
+        .hasMessage("An activity appears more than once");
+
+    verifyNoInteractions(activityRepository, activityLogService);
+  }
+
+  @Test
+  @Tag("A2")
+  void rescheduleIsOnlyForTheCreator() {
+    when(tripAccessService.findForWrite(1L)).thenThrow(new ForbiddenException("Not yours"));
+
+    assertThatThrownBy(() -> activityService.reschedule(1L, List.of(moveTo(5L, START, 9))))
+        .isInstanceOf(ForbiddenException.class);
+
+    verifyNoInteractions(activityRepository, activityLogService);
   }
 }

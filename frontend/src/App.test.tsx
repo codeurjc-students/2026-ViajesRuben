@@ -84,7 +84,9 @@ beforeEach(() => {
   vi.mocked(getMyInvitations).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(getAdminTrips).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(getAdminUsers).mockReset().mockResolvedValue(pageOf([]));
-  vi.mocked(getMetrics).mockReset().mockResolvedValue({ users: 3, trips: 5, activities: 12 });
+  vi.mocked(getMetrics)
+    .mockReset()
+    .mockResolvedValue({ users: 3, trips: 5, activities: 12, aiRequests: 7 });
   vi.mocked(getTripCost).mockReset().mockResolvedValue({ totalCost: 0, remainingBudget: null });
   vi.mocked(getTripSpending).mockReset().mockResolvedValue(spendingOf());
 });
@@ -200,6 +202,19 @@ test('A1 /trips/7/ai-generator shows the AI generator of the trip in the layout'
   expect(await screen.findByRole('heading', { name: 'Propuestas con IA' })).toBeInTheDocument();
   expect(getTrip).toHaveBeenCalledWith(7);
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+});
+
+test('A2 /trips/7/ai-reorganization shows the AI reorganization of the trip in the layout', async () => {
+  vi.mocked(getTrip).mockResolvedValue(tripOf({ id: 7, creatorId: ANA.id, name: 'Verano' }));
+  // The conflicts are not mocked: the page shows none when they cannot be read.
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+
+  renderAt('/trips/7/ai-reorganization');
+
+  expect(await screen.findByRole('heading', { name: 'Reorganizar con IA' })).toBeInTheDocument();
+  expect(getTrip).toHaveBeenCalledWith(7);
+  expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+  vi.mocked(globalThis.fetch).mockRestore();
 });
 
 test('an unknown URL shows the 404 page inside the layout', () => {

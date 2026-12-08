@@ -13,6 +13,7 @@ const CARDS: { key: keyof PlatformMetrics; label: string }[] = [
   { key: 'users', label: 'Usuarios' },
   { key: 'trips', label: 'Viajes' },
   { key: 'activities', label: 'Actividades' },
+  { key: 'aiRequests', label: 'Peticiones de IA' },
 ];
 
 /** The administrator's dashboard: the platform totals and the way to user and trip management. */
@@ -26,7 +27,7 @@ export default function AdminDashboardPage() {
     <Container as="main" className="app-main py-4">
       <h1 className="admin-dashboard__title text-white mb-4">Panel de administración</h1>
       {metrics ? (
-        <Row as="ul" xs={1} md={3} className="admin-dashboard__cards g-3 list-unstyled">
+        <Row as="ul" xs={1} md={2} lg={4} className="admin-dashboard__cards g-3 list-unstyled">
           {CARDS.map(({ key, label }) => (
             <Col as="li" key={key}>
               <Card className="admin-dashboard__card h-100">
