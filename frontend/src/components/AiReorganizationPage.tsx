@@ -141,7 +141,7 @@ export default function AiReorganizationPage() {
                   </p>
                 )}
                 <Button
-                  className="mt-3"
+                  className="mt-3 align-self-start"
                   disabled={busy !== undefined}
                   onClick={() => propose(trip.id)}
                 >
