@@ -145,7 +145,7 @@ Notes:
 - **Registered — trip creator** (owner of the trip): full CRUD on the trip; publishing and unpublishing the trip; inviting and removing participants; creating, editing, and deleting any activity of the trip, like the participants; reading the trip's change log; requesting and accepting AI generation and reorganization proposals; creating the trip's Telegram group.
 - **Registered — trip participant**: viewing the trip and its charts; creating, editing, and deleting any activity of the trip, whoever created it (an author's decision, see the notes above); reading the trip's change log; requesting and accepting AI generation proposals; leaving the trip; joining the trip's Telegram group.
 - **Administrator**: a single administrator whose credentials (with an encrypted password) are defined in a configuration file. Can manage user accounts (edit details, block or unblock), moderate trips (view any trip, with its itinerary and change log, without editing its activities, and delete any trip), unpublish any public itinerary (removing it from the public list without deleting the trip), and access platform-wide metrics.
-- **Telegram group access**: only the trip creator can link a Telegram group to the trip. The bot approves join requests only from users who are participants of the trip or have been invited to it, and removes from the group users who leave or are removed from the trip.
+- **Telegram group access**: only the trip creator can link a Telegram group to the trip. The bot sends the group invite link only to the participants of the trip, but it does not check who joins the group and it does not remove members who leave or are removed from the trip (known limitation).
 
 ## Images
 

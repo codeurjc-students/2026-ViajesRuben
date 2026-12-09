@@ -58,6 +58,10 @@ services:
       # file, never in this one (see docs/execution.md).
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+      # Telegram bot. Without a token the bot is off and the application never contacts Telegram; put the token
+      # in a .env file, never in this one (see docs/execution.md). Only one running instance may use a token.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
 
   mailpit:
     # Test inbox: it catches every email the application sends, so none reaches a real person.

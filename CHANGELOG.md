@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A2: `PATCH /api/v1/trips/{tripId}/activities` applies the reviewed changes, all or none, for the creator only, and records each one in the change log.
 - A2: a "Reorganizar con IA" link in the itinerary (creator only, with activities) opens `/trips/:tripId/ai-reorganization`, where the conflicts and each change, before and after, are reviewed and accepted or rejected.
 - I6: the administrator's metrics and dashboard include the number of AI requests (`aiRequests`, "Peticiones de IA").
+- Base of the Telegram integration, for A3 to A6 (no user-facing feature yet): an isolated `telegram` package with a Bot API client over Spring's `RestClient` (no library), a long-polling poller in its own thread with a growing retry delay and a warning for the 409 conflict of two instances with the same token, and an update handler interface for the next features. The token never reaches a log or an exception message. Without a token the bot is off, with no thread and no network call. New environment variables `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` (empty by default), see the [execution guide](docs/execution.md#telegram).
 
 ### Changed
 
