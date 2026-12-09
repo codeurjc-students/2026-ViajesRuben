@@ -6,6 +6,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.ruben.backend.telegram.client.TelegramBotApiClient;
+import com.ruben.backend.telegram.polling.TelegramPoller;
 import com.ruben.backend.telegram.service.DisabledTelegramBot;
 import com.ruben.backend.telegram.service.TelegramBot;
 import org.junit.jupiter.api.AfterEach;
@@ -54,6 +55,7 @@ class TelegramConfigUnitTest {
               assertThat(context.getBean(TelegramBot.class))
                   .isInstanceOf(DisabledTelegramBot.class);
               assertThat(context).doesNotHaveBean(TelegramBotApiClient.class);
+              assertThat(context).doesNotHaveBean(TelegramPoller.class);
             });
 
     assertThat(appender.list)
@@ -75,6 +77,7 @@ class TelegramConfigUnitTest {
         .run(
             context -> {
               assertThat(context).hasSingleBean(TelegramBotApiClient.class);
+              assertThat(context).hasSingleBean(TelegramPoller.class);
               assertThat(context.getBean(TelegramBot.class))
                   .isInstanceOf(TelegramBotApiClient.class);
             });

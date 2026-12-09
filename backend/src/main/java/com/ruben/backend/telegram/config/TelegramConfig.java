@@ -1,12 +1,15 @@
 package com.ruben.backend.telegram.config;
 
 import com.ruben.backend.telegram.client.TelegramBotApiClient;
+import com.ruben.backend.telegram.polling.TelegramPoller;
 import com.ruben.backend.telegram.service.DisabledTelegramBot;
 import com.ruben.backend.telegram.service.TelegramBot;
+import com.ruben.backend.telegram.service.TelegramUpdateHandler;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -33,6 +36,16 @@ public class TelegramConfig {
     // Stripped because a trailing line break in a secret would make an invalid URL.
     return new TelegramBotApiClient(
         RestClient.builder().requestFactory(requestFactory), properties.botToken().strip());
+  }
+
+  @Bean
+  @Conditional(TelegramTokenCondition.class)
+  TelegramPoller telegramPoller(
+      TelegramBotApiClient client,
+      TelegramProperties properties,
+      ObjectProvider<TelegramUpdateHandler> handlers) {
+    return new TelegramPoller(
+        client, properties.botUsername(), handlers.orderedStream().toList(), Thread::sleep);
   }
 
   @Bean
