@@ -14,7 +14,7 @@ The main functional objective is to provide a tool that lets a group of users or
 - Automatic detection of conflicts in the plan (schedule overlaps, activities outside the trip dates, spending over budget).
 - Generation of itinerary proposals via AI based on the group's preferences, budget, and characteristics, with manual review and acceptance before they are added.
 - Visualization of trip spending through charts.
-- A Telegram group for each trip, with invitations and notifications sent by a bot and access restricted to the trip's invited users.
+- A Telegram group for each trip, with invitations and notifications sent by a bot.
 - Administration panel for managing users, moderating trips, and viewing platform metrics.
 
 ## Technical objectives
@@ -25,7 +25,7 @@ From a technical standpoint, the application follows a Single Page Application (
 - Relational data model in MySQL with the entities User, Trip, Participation, Invitation, Activity, and AIProposal.
 - Role-based authentication and authorization (anonymous, registered, administrator; creator/participant within each trip).
 - Integration with a language model (LLM) via API to generate and reorganize itinerary proposals.
-- Integration with the Telegram Bot API: account linking through deep links, one group per trip, invite links whose join requests are approved according to TripMate's permissions, and notifications about trip changes.
+- Integration with the Telegram Bot API: account linking through deep links, one group per trip, invite links sent in private messages to the participants of the trip, and notifications about trip changes.
 - Uploading and management of images associated with users, trips, and activities, stored in the database.
 - Data visualization using a charting library on the frontend.
 - Integration with an email-sending service to deliver invitations to trip participants.

@@ -526,3 +526,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills, search subagents and hooks.
 - **Context Files:** Some Claude Code configuration and a spec-driven plan for `A2`.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. The student also tested the feature by hand against the real Gemini API. Every part of the code and tests was reviewed and understood by the student.
+
+#### Record 5.3 — Telegram bot base
+
+- **Date:** 09/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help implement the base of the Telegram integration (an isolated bot package with long polling, disabled without a token) and update the documentation for the new scope of A5.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.340; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows; effort medium; modes plan → manual approval of each stage
+- **How it was used:**
+  - Used as a support agent to draft the plan, and to write parts of the code (properties, configuration, the Bot API client over `RestClient`, the poller), the unit and integration tests, the documentation, the Compose variables and the changelog entry.
+  - The student set the scope, the rules and the four stages in the request (an isolated package, no Telegram library, the token never in a log, disabled mode, the retry and 409 behaviour, and the A5 scope change agreed with the tutor), added the check of the configured bot username to the approved plan, and edited and wrote by hand parts of the code, the tests and the documentation while reviewing carefully each stage.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
+- **Context Files:** Some Claude Code configuration and a plan for the Telegram bot base.
+- **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after it. Every part of the code and tests was reviewed and understood by the student.
