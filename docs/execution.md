@@ -19,6 +19,9 @@ This page explains how to run TripMate from the published Docker images, without
 - [AI](#ai)
   - [AI settings](#ai-settings)
   - [Using Google Gemini](#using-google-gemini)
+- [Telegram](#telegram)
+  - [Telegram settings](#telegram-settings)
+  - [Creating the bot](#creating-the-bot)
 - [Stopping and resetting](#stopping-and-resetting)
 - [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
@@ -198,6 +201,37 @@ Version 1.0 prepares the connection with an AI model (Google Gemini) for the AI 
 4. **Check it**: the log of the application (`docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest logs app`) has the line `AI provider: Gemini (model ...)`. Without a key it says `AI provider: fake (AI_API_KEY is empty)`.
 
 The free tier of Gemini has limits per minute and per day that depend on the model and that Google changes; the current ones can be checked in Google AI Studio. When the quota runs out, the API of TripMate answers **429** and does not retry by itself.
+
+## Telegram
+
+Version 1.0 prepares the connection with Telegram for the features that come next (connecting your account, a group for each trip, invitations and notifications); no screen uses it yet. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+
+### Telegram settings
+
+| Variable                | Default | Description                                                         |
+| ----------------------- | ------- | ------------------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN`    | empty   | Token of your bot. Empty turns the Telegram bot off                 |
+| `TELEGRAM_BOT_USERNAME` | empty   | Username of your bot, without the `@` (the links to the bot use it) |
+
+### Creating the bot
+
+1. **Create the bot** in Telegram: open a chat with [@BotFather](https://t.me/BotFather), send `/newbot` and answer the two questions (a name and a username that ends in `bot`). BotFather answers with the **token** (something like `123456789:AA...`) and the username.
+2. **Put both in a `.env` file** in the folder where you run the Docker command. The token is a secret: anyone who has it controls the bot, so **never commit this file** (the `.gitignore` of the repository ignores `.env` and `.env.*`; elsewhere, check it with `git check-ignore -v .env`). If it leaks, ask BotFather for a new one with `/revoke`.
+
+   ```properties
+   TELEGRAM_BOT_TOKEN=your-token
+   TELEGRAM_BOT_USERNAME=your_bot
+   ```
+
+3. **Start the application with that file**, as in [Using Google Gemini](#using-google-gemini) (the same `.env` can hold the variables of both):
+
+   ```bash
+   docker compose --env-file .env -f oci://docker.io/rubenruiz7/tripmate-compose:latest up -d --yes
+   ```
+
+4. **Check it**: the log of the application has the line `Telegram bot: enabled (@your_bot)`. Without a token it says `Telegram bot: disabled (TELEGRAM_BOT_TOKEN is empty)`, and with a token that Telegram does not accept, an error that says so; the application starts in every case. If the username in `.env` is not the one of the bot, the log has a warning with both.
+
+**Only one instance can use a token at the same time.** Telegram lets a single program receive the messages of a bot. If a second instance starts with the same token (for example, the application of Docker and another one run from the source code), both log a warning about a conflict and take turns. Use another bot for each instance, or stop the other one.
 
 ## Stopping and resetting
 

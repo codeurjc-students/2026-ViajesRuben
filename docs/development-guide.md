@@ -18,6 +18,7 @@ This guide describes the current technical state of TripMate: how it is built, h
   - [Security](#security)
   - [Emails](#emails)
   - [AI](#ai)
+  - [Telegram](#telegram)
   - [REST API](#rest-api)
   - [Frontend routing and error page](#frontend-routing-and-error-page)
 - [Quality control](#quality-control)
@@ -261,8 +262,10 @@ The image tag in `docker/docker-compose.yml` is always the `MAJOR.MINOR` tag of 
 | `APP_PUBLIC_URL`                        | `https://localhost`                      | `app`   | Address that the links in the emails start with; it must be reachable from where they are read                 |
 | `AI_API_KEY`                            | empty                                    | `app`   | Secret key of the Google Gemini API; empty uses the fake AI provider (see [AI](#ai))                          |
 | `AI_MODEL`                              | `gemini-3.5-flash-lite`                  | `app`   | Gemini model that answers when there is a key                                                                  |
+| `TELEGRAM_BOT_TOKEN`                    | empty                                    | `app`   | Secret token of the Telegram bot; empty turns it off (see [Telegram](#telegram))                               |
+| `TELEGRAM_BOT_USERNAME`                 | empty                                    | `app`   | Username of the bot without the `@` (A3 builds the `t.me` links from it)                                       |
 
-**The AI key goes only in a `.env` file (ignored by Git) or in GitHub secrets**, never in a committed file such as `application.properties` or a Compose file.
+**The AI key and the Telegram token go only in a `.env` file (ignored by Git) or in GitHub secrets**, never in a committed file such as `application.properties` or a Compose file.
 
 The defaults are for development only: **outside development, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `MYSQL_ROOT_PASSWORD` and the keystore must be replaced** (see [Running the application](#running-the-application) to create them). To change a value, set the variable before the command, for example `SAMPLE_DATA=false docker compose -f docker/docker-compose.yml up -d`.
 
@@ -634,6 +637,31 @@ flowchart LR
 - **Errors.** A 429 of the provider (quota) becomes `AiQuotaExceededException` (429); a 5xx, any other 4xx, a timeout or an answer without text becomes `AiUnavailableException` (503). There is **no automatic retry**, because the quota of the free tier is small. The log has the model and the status or kind of failure, never the key or the prompt.
 - **Record.** Every request, successful or not, adds a row to `ai_request` (migration `V2__ai_request.sql`): user, type (`GENERATE` or `REORGANIZE`), model, result and date. Neither the key nor the prompt is stored.
 - **Deleting users.** The application cannot delete users today. A feature that adds it must first delete the user's rows of `ai_request`, through a method of the `ai` package and in the same explicit, ordered way as the other deletions: the foreign key has no cascade.
+
+### Telegram
+
+The `telegram` package is the base of the Telegram integration: A3 to A6 (account connection, trip group, invitations and notifications) will use it, but no screen, endpoint, entity or migration uses it yet. It is built so that it can become a separate service in TFG 2: it does not use anything of `trip`, `activity` or `user`, and the rest of the backend will only use its two interfaces.
+
+```mermaid
+flowchart LR
+  F["A3 to A6"] -- "sendMessage" --> B{{"TelegramBot"}}
+  B -- "with TELEGRAM_BOT_TOKEN" --> C["TelegramBotApiClient"]
+  B -- "without it" --> D["DisabledTelegramBot"]
+  C -- "HTTPS" --> T[("Telegram Bot API")]
+  P["TelegramPoller<br/>(one thread)"] -- "getUpdates" --> C
+  P -- "each update" --> H{{"TelegramUpdateHandler"}}
+  F -. "implements" .-> H
+```
+
+- **Two interfaces.** `TelegramBot.sendMessage(chatId, text)` is what the application calls to write to Telegram, and `TelegramUpdateHandler.handle(update)` is what it implements to receive what happens there. Any bean that implements the second one gets every update, and must ignore the ones that are not for it. There are no handlers yet: A3 adds the first one (`/start` with the linking code).
+- **The client.** `TelegramBotApiClient` calls the Bot API (`getMe`, `deleteWebhook`, `getUpdates`, `sendMessage`) with Spring's `RestClient`, with no Telegram library: it takes four calls, and a library would be one more dependency to keep up to date with Spring Boot 4. It waits at most 5 seconds to connect and 40 for the answer (Telegram holds `getUpdates` open for 30). The update model has only the fields that A3 to A6 need (`message`, `chat`, `from`, `text`, `my_chat_member`).
+- **The token is a secret in the URL.** The Bot API puts the token in the path (`/bot{token}/{method}`), so a URL in a log or in an exception message is a leak. The client never logs a URL, the token is a URI variable and not part of any template, and `TelegramApiException` has no cause (the message of a network error contains the URL): it holds only the method, the HTTP status and the description of Telegram. `TelegramProperties.toString` leaves the token out. The unit tests check that no log line or exception message contains it.
+- **Configuration.** `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` (`app.telegram.bot-token` and `app.telegram.bot-username`), both empty by default, see the table in [Docker deployment](#docker-deployment). **The token goes only in `.env` or in GitHub secrets.** Spring does not read `.env` files: when running from source, set the variable in the terminal that starts the backend. In the tests both are always empty, so the tests and CI never contact Telegram.
+- **Disabled mode.** With an empty or blank token `TelegramConfig` creates only `DisabledTelegramBot`: there is no client, no polling thread and no network call, `sendMessage` does nothing (it logs at debug), and the start-up log says `Telegram bot: disabled (TELEGRAM_BOT_TOKEN is empty)`.
+- **The poller and its lifecycle.** With a token, `TelegramPoller` runs in one daemon thread, `telegram-poller`. It starts when the application is ready (`ApplicationReadyEvent`) and stops on shutdown (`@PreDestroy`), which interrupts the request that is waiting, so the shutdown does not wait up to 30 seconds. At start it calls `getMe`, to check the token and log `Telegram bot: enabled (@username)`, and `deleteWebhook`, because long polling does not work while a webhook is set. If `TELEGRAM_BOT_USERNAME` is set and differs from the real username (ignoring case and a leading `@`) it logs a warning with both, because the `t.me` links will be built from the configured one. If Telegram rejects the token (401 or 404) it logs an error and the poller ends, and the application starts anyway.
+- **Polling.** It calls `getUpdates` with a timeout of 30 seconds and moves the offset to `update_id + 1` after each update, so none is handled twice. Every update goes to every handler; a handler that throws is logged (the class of the exception, never its message, which could hold the text of a user) and does not stop the other handlers or the loop. After a network error, a 5xx or any other failure it waits and retries, with a delay of 1 second that doubles up to 60 and starts again after a successful call.
+- **Only one running instance per token (409).** Telegram allows one `getUpdates` per bot at a time. If another instance polls with the same token, for example the backend run from the source and the Docker application at the same time, they get **409 Conflict** in turns: the poller logs a warning that says so and retries with the delay, and the application keeps running. Use one token per running instance (a second bot for development) or stop the other one.
+- **Tests.** Unit tests for the properties, the configuration, the client (`MockRestServiceServer`) and the poller (a recording sleeper replaces the waits, so none is real), and `TelegramBotIntegrationTest`, which starts the whole application with an empty token and checks that there is no poller thread. None needs a token or the network, and there are no API, frontend or Selenium tests because there is nothing visible yet.
 
 ### REST API
 
