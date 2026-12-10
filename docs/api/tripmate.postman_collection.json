@@ -5371,6 +5371,259 @@
       ]
     },
     {
+      "name": "Get Telegram connection",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "7",
+            "telegram"
+          ]
+        },
+        "description": "Whether the bot is on and whether one's own account is connected. Answers 401, 403 (another user, or the administrator) and 404."
+      },
+      "response": [
+        {
+          "name": "Not connected",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"available\": true,\n  \"connected\": false\n}"
+        },
+        {
+          "name": "Connected",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"available\": true,\n  \"connected\": true\n}"
+        },
+        {
+          "name": "Without a bot",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"available\": false,\n  \"connected\": false\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create Telegram link",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/users/7/telegram/link",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "7",
+            "telegram",
+            "link"
+          ]
+        },
+        "description": "A one-time t.me link to the bot, valid for 15 minutes; it replaces the previous one. Answers 401, 403, 404 and 503 when the bot is off."
+      },
+      "response": [
+        {
+          "name": "Link created",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram",
+                "link"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"url\": \"https://t.me/example_bot?start=EXAMPLE_ONE_TIME_CODE\",\n  \"expiresAt\": \"2026-12-10T10:15:00Z\"\n}"
+        },
+        {
+          "name": "Telegram not available",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram",
+                "link"
+              ]
+            }
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-10T10:00:00Z\",\n  \"status\": 503,\n  \"error\": \"Service Unavailable\",\n  \"message\": \"Telegram is not available\",\n  \"path\": \"/api/v1/users/7/telegram/link\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Disconnect Telegram",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "users",
+            "7",
+            "telegram"
+          ]
+        },
+        "description": "Disconnects the account and drops any pending link. Answers 204 also when it was not connected, 401, 403 and 404."
+      },
+      "response": [
+        {
+          "name": "Disconnected",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/7/telegram",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "7",
+                "telegram"
+              ]
+            }
+          },
+          "status": "No Content",
+          "code": 204,
+          "_postman_previewlanguage": "text",
+          "header": [],
+          "cookie": [],
+          "body": ""
+        }
+      ]
+    },
+    {
       "name": "List users (admin, paginated, search)",
       "request": {
         "method": "GET",
