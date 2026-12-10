@@ -7,6 +7,7 @@ import com.ruben.backend.telegram.dto.Update;
 import com.ruben.backend.telegram.service.TelegramBot;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -29,16 +30,40 @@ public class TelegramBotApiClient implements TelegramBot {
 
   private final RestClient restClient;
   private final String token;
+  private String username;
 
   /**
    * @param builder already holds the request factory, with its timeouts
+   * @param configuredUsername may be null or blank: then Telegram is asked for it
    */
-  public TelegramBotApiClient(RestClient.Builder builder, String token) {
+  public TelegramBotApiClient(RestClient.Builder builder, String token, String configuredUsername) {
     // URI_COMPONENT keeps the colon of the token as it is; the default mode would write it as %3A.
     DefaultUriBuilderFactory uriBuilderFactory = new DefaultUriBuilderFactory(BASE_URL);
     uriBuilderFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
     this.restClient = builder.uriBuilderFactory(uriBuilderFactory).build();
     this.token = token;
+    this.username = withoutAt(configuredUsername);
+  }
+
+  /** The configured name, or the one of `getMe`, which is asked once and kept. */
+  @Override
+  public synchronized Optional<String> username() {
+    if (username == null) {
+      try {
+        username = getMe().username();
+      } catch (TelegramApiException e) {
+        log.warn("{}", e.getMessage());
+      }
+    }
+    return Optional.ofNullable(username);
+  }
+
+  private static String withoutAt(String name) {
+    if (name == null || name.isBlank()) {
+      return null;
+    }
+    String stripped = name.strip();
+    return stripped.startsWith("@") ? stripped.substring(1) : stripped;
   }
 
   /** The bot itself; it checks the token. */

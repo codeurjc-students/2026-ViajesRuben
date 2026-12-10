@@ -68,7 +68,10 @@ vi.mock('./services/adminTripService', () => ({ getTrips: vi.fn() }));
 vi.mock('./services/adminMetricsService', () => ({ getMetrics: vi.fn() }));
 vi.mock('./services/adminUserService', () => ({ getUsers: vi.fn() }));
 vi.mock('./services/authService', () => ({ getCurrentUser: vi.fn() }));
-vi.mock('./services/userService', () => ({ getProfile: vi.fn() }));
+vi.mock('./services/userService', () => ({
+  getProfile: vi.fn(),
+  getTelegramStatus: vi.fn().mockResolvedValue({ available: false, connected: false }),
+}));
 
 beforeEach(() => {
   vi.mocked(getPublicTrips)

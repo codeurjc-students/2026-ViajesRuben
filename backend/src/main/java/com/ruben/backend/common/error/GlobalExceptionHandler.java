@@ -89,6 +89,12 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage(), request);
   }
 
+  @ExceptionHandler(TelegramUnavailableException.class)
+  ResponseEntity<ErrorResponse> handleTelegramUnavailable(
+      TelegramUnavailableException e, HttpServletRequest request) {
+    return build(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage(), request);
+  }
+
   @ExceptionHandler(BadCredentialsException.class)
   ResponseEntity<ErrorResponse> handleBadCredentials(HttpServletRequest request) {
     return build(HttpStatus.UNAUTHORIZED, "Invalid email or password", request);

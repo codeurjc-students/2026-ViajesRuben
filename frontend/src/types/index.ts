@@ -38,4 +38,6 @@ export type {
   RegisterData,
   User,
   UserStatus,
+  TelegramLink,
+  TelegramStatus,
 } from './user';

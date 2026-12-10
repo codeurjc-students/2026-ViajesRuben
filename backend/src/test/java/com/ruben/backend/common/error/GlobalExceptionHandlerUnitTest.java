@@ -69,6 +69,17 @@ class GlobalExceptionHandlerUnitTest {
   }
 
   @Test
+  @Tag("A3")
+  void anUnavailableTelegramBotIsAnswered503WithItsMessage() {
+    ResponseEntity<ErrorResponse> response =
+        handler.handleTelegramUnavailable(
+            new TelegramUnavailableException("Telegram is not available"), request);
+
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+    assertThat(response.getBody().message()).isEqualTo("Telegram is not available");
+  }
+
+  @Test
   void aBlockedAccountIsAnswered403() {
     ResponseEntity<ErrorResponse> response = handler.handleLocked(request);
 

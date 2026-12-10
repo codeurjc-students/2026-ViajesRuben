@@ -100,7 +100,7 @@ The creator of a trip with activities asks the AI to reorganize its itinerary; t
 
 ### 11. User Profile
 
-The account management view displaying the user's personal details: the avatar (upload, replace or delete), the name, the email and the registration date ("Miembro desde"). It includes a button to edit the name and email and a form to change the password (which asks for the current one); logging out is in the header. It does not list the user's trips, which are in My Trips. The administrator can only change their avatar, because their details come from the configuration. From version 1.0, it also shows the Telegram connection status, with a "Connect Telegram" or "Disconnect" button.
+The account management view displaying the user's personal details: the avatar (upload, replace or delete), the name, the email and the registration date ("Miembro desde"). It includes a button to edit the name and email and a form to change the password (which asks for the current one); logging out is in the header. It does not list the user's trips, which are in My Trips. The administrator can only change their avatar, because their details come from the configuration. From version 1.0, a regular user also sees a Telegram card with the connection status and a "Connect Telegram" or "Disconnect" button.
 
 <img src="images/wireframes/ProfileWireframe.png" alt="Profile Wireframe" width="500"/>
 

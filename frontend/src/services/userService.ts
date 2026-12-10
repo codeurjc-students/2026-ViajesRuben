@@ -1,4 +1,11 @@
-import type { ImageInfo, PasswordChange, ProfileData, User } from '../types';
+import type {
+  ImageInfo,
+  PasswordChange,
+  ProfileData,
+  TelegramLink,
+  TelegramStatus,
+  User,
+} from '../types';
 import { request, sendJson } from './apiError';
 
 const usersUrl = (id: number) => `/api/v1/users/${id}`;
@@ -27,4 +34,17 @@ export function uploadAvatar(id: number, file: File): Promise<ImageInfo> {
 
 export function deleteAvatar(id: number): Promise<void> {
   return request<void>(`${usersUrl(id)}/avatar`, { method: 'DELETE' });
+}
+
+export function getTelegramStatus(id: number): Promise<TelegramStatus> {
+  return request<TelegramStatus>(`${usersUrl(id)}/telegram`);
+}
+
+/** A new one-time link to the bot; answers 503 when the application has no bot. */
+export function createTelegramLink(id: number): Promise<TelegramLink> {
+  return request<TelegramLink>(`${usersUrl(id)}/telegram/link`, { method: 'POST' });
+}
+
+export function disconnectTelegram(id: number): Promise<void> {
+  return request<void>(`${usersUrl(id)}/telegram`, { method: 'DELETE' });
 }

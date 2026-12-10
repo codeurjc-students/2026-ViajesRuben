@@ -22,6 +22,7 @@ This page explains how to run TripMate from the published Docker images, without
 - [Telegram](#telegram)
   - [Telegram settings](#telegram-settings)
   - [Creating the bot](#creating-the-bot)
+  - [Connecting your account](#connecting-your-account)
 - [Stopping and resetting](#stopping-and-resetting)
 - [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
@@ -204,14 +205,14 @@ The free tier of Gemini has limits per minute and per day that depend on the mod
 
 ## Telegram
 
-Version 1.0 prepares the connection with Telegram for the features that come next (connecting your account, a group for each trip, invitations and notifications); no screen uses it yet. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+Version 1.0 lets each user connect their Telegram account to TripMate; a group for each trip, invitations and notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
 
 ### Telegram settings
 
-| Variable                | Default | Description                                                         |
-| ----------------------- | ------- | ------------------------------------------------------------------- |
-| `TELEGRAM_BOT_TOKEN`    | empty   | Token of your bot. Empty turns the Telegram bot off                 |
-| `TELEGRAM_BOT_USERNAME` | empty   | Username of your bot, without the `@` (the links to the bot use it) |
+| Variable                | Default | Description                                                                                             |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN`    | empty   | Token of your bot. Empty turns the Telegram bot off                                                     |
+| `TELEGRAM_BOT_USERNAME` | empty   | Username of your bot, without the `@` (the links to the bot use it; if empty, Telegram is asked for it) |
 
 ### Creating the bot
 
@@ -232,6 +233,16 @@ Version 1.0 prepares the connection with Telegram for the features that come nex
 4. **Check it**: the log of the application has the line `Telegram bot: enabled (@your_bot)`. Without a token it says `Telegram bot: disabled (TELEGRAM_BOT_TOKEN is empty)`, and with a token that Telegram does not accept, an error that says so; the application starts in every case. If the username in `.env` is not the one of the bot, the log has a warning with both.
 
 **Only one instance can use a token at the same time.** Telegram lets a single program receive the messages of a bot. If a second instance starts with the same token (for example, the application of Docker and another one run from the source code), both log a warning about a conflict and take turns. Use another bot for each instance, or stop the other one.
+
+### Connecting your account
+
+With the bot enabled, try it with a regular user (the administrator has no Telegram connection):
+
+1. Log in, open **Mi perfil** and press **Conectar Telegram** in the "Telegram" card. Telegram opens in a new tab; if the browser blocks it, use "Abrir el enlace".
+2. Open the link in **Telegram Desktop**, or on your phone (send yourself the link, for example to your "Saved Messages"), and press **Iniciar**. The bot answers that the account is connected. The application can stay on `https://localhost`: the bot asks Telegram for new messages, so nothing has to reach your computer from outside.
+3. Back in the profile, press **Comprobar conexión**: the card says "Telegram conectado". **Desconectar** removes the connection.
+
+The link works once and expires in 15 minutes; **Conectar Telegram** makes a new one.
 
 ## Stopping and resetting
 

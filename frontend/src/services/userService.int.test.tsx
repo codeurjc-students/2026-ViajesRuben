@@ -6,8 +6,11 @@ import { getCurrentUser, login, register } from './authService';
 import { imageUrl } from './imageService';
 import {
   changePassword,
+  createTelegramLink,
   deleteAvatar,
+  disconnectTelegram,
   getProfile,
+  getTelegramStatus,
   updateProfile,
   uploadAvatar,
 } from './userService';
@@ -141,5 +144,25 @@ describe('B3 userService against the REST API', () => {
 
     await expect(uploadAvatar(user.id, fake)).rejects.toMatchObject({ status: 400 });
     expect((await getProfile(user.id)).avatarId).toBeNull();
+  });
+});
+
+// The backend of these tests has no bot token, so it never contacts Telegram.
+describe('A3 userService against a backend without a Telegram bot', () => {
+  test('without a session every Telegram operation is a 401', async () => {
+    await expect(getTelegramStatus(1)).rejects.toMatchObject({ status: 401 });
+    await expect(createTelegramLink(1)).rejects.toMatchObject({ status: 401 });
+    await expect(disconnectTelegram(1)).rejects.toMatchObject({ status: 401 });
+  });
+
+  test('Telegram is not available, so no link can be created', async () => {
+    const { user } = await newUser();
+
+    await expect(getTelegramStatus(user.id)).resolves.toEqual({
+      available: false,
+      connected: false,
+    });
+    await expect(createTelegramLink(user.id)).rejects.toMatchObject({ status: 503 });
+    await expect(disconnectTelegram(user.id)).resolves.toBeUndefined();
   });
 });

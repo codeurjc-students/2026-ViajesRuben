@@ -1,5 +1,6 @@
 package com.ruben.backend.telegram.service;
 
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,5 +12,10 @@ public class DisabledTelegramBot implements TelegramBot {
   @Override
   public void sendMessage(long chatId, String text) {
     log.debug("Telegram bot is disabled: message to chat {} not sent", chatId);
+  }
+
+  @Override
+  public Optional<String> username() {
+    return Optional.empty();
   }
 }
