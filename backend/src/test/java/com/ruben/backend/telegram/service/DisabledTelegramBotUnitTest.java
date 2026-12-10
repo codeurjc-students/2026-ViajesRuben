@@ -1,5 +1,6 @@
 package com.ruben.backend.telegram.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import org.junit.jupiter.api.Tag;
@@ -15,5 +16,10 @@ class DisabledTelegramBotUnitTest {
   void sendingDoesNothingAndDoesNotFail() {
     assertThatCode(() -> new DisabledTelegramBot().sendMessage(42L, "Hello"))
         .doesNotThrowAnyException();
+  }
+
+  @Test
+  void itHasNoUsername() {
+    assertThat(new DisabledTelegramBot().username()).isEmpty();
   }
 }

@@ -63,7 +63,7 @@ class TelegramBotApiClientUnitTest {
   void setUp() {
     RestClient.Builder builder = RestClient.builder();
     server = MockRestServiceServer.bindTo(builder).build();
-    client = new TelegramBotApiClient(builder, TOKEN);
+    client = new TelegramBotApiClient(builder, TOKEN, "");
 
     appender = new ListAppender<>();
     appender.start();
@@ -97,6 +97,37 @@ class TelegramBotApiClientUnitTest {
     assertThat(bot.isBot()).isTrue();
     assertThat(bot.username()).isEqualTo("tripmate_bot");
     server.verify();
+  }
+
+  @Test
+  void theConfiguredUsernameIsUsedWithoutAskingTelegram() {
+    TelegramBotApiClient configured =
+        new TelegramBotApiClient(RestClient.builder(), TOKEN, " @tripmate_bot ");
+
+    assertThat(configured.username()).contains("tripmate_bot");
+  }
+
+  @Test
+  void withoutAConfiguredUsernameTelegramIsAskedOnce() {
+    server
+        .expect(requestTo(BASE + "getMe"))
+        .andRespond(
+            withSuccess(
+                """
+                {"ok": true, "result": {"id": 9, "is_bot": true, "username": "tripmate_bot"}}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    assertThat(client.username()).contains("tripmate_bot");
+    assertThat(client.username()).contains("tripmate_bot");
+    server.verify();
+  }
+
+  @Test
+  void theUsernameIsUnknownWhileTelegramFails() {
+    server.expect(requestTo(BASE + "getMe")).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+
+    assertThat(client.username()).isEmpty();
   }
 
   @Test

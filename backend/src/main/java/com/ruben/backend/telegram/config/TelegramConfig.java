@@ -35,7 +35,9 @@ public class TelegramConfig {
     requestFactory.setReadTimeout(READ_TIMEOUT);
     // Stripped because a trailing line break in a secret would make an invalid URL.
     return new TelegramBotApiClient(
-        RestClient.builder().requestFactory(requestFactory), properties.botToken().strip());
+        RestClient.builder().requestFactory(requestFactory),
+        properties.botToken().strip(),
+        properties.botUsername());
   }
 
   @Bean

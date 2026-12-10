@@ -73,13 +73,15 @@ class TelegramConfigUnitTest {
   @Test
   void aTokenEnablesTheBotClient() {
     runner
-        .withPropertyValues("app.telegram.bot-token=123:test-token\n")
+        .withPropertyValues(
+            "app.telegram.bot-token=123:test-token\n", "app.telegram.bot-username=tripmate_bot")
         .run(
             context -> {
               assertThat(context).hasSingleBean(TelegramBotApiClient.class);
               assertThat(context).hasSingleBean(TelegramPoller.class);
               assertThat(context.getBean(TelegramBot.class))
                   .isInstanceOf(TelegramBotApiClient.class);
+              assertThat(context.getBean(TelegramBot.class).username()).contains("tripmate_bot");
             });
 
     assertThat(appender.list).isEmpty();

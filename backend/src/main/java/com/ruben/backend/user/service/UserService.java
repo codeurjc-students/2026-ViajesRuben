@@ -219,7 +219,7 @@ public class UserService {
   }
 
   /** 404 comes before 403, so a missing user is reported as missing to anyone. */
-  private User findOwnUser(Long id) {
+  User findOwnUser(Long id) {
     User user = findUser(id);
     if (!user.getId().equals(authService.getCurrentUser().id())) {
       throw new ForbiddenException("Only the user can access their own profile");
@@ -231,7 +231,7 @@ public class UserService {
    * The administrator's name, email and password are written from the configuration on every
    * start-up: a change would be lost, and a new email would create a second administrator.
    */
-  private static void ensureNotAdministrator(User user) {
+  static void ensureNotAdministrator(User user) {
     if (user.getRole() == Role.ADMIN) {
       throw new ForbiddenException("The administrator account is managed by the configuration");
     }

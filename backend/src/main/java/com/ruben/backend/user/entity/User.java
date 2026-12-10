@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -45,6 +46,16 @@ public class User {
   @OneToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "avatar_id", unique = true)
   private Image avatar;
+
+  /** Null until the user connects Telegram. */
+  @Column(unique = true)
+  private Long telegramUserId;
+
+  /** The one-time code of a pending connection, cleared once used. */
+  @Column(unique = true, length = 64)
+  private String telegramLinkToken;
+
+  private Instant telegramLinkExpiresAt;
 
   protected User() {}
 
@@ -111,5 +122,29 @@ public class User {
 
   public void setAvatar(Image avatar) {
     this.avatar = avatar;
+  }
+
+  public Long getTelegramUserId() {
+    return telegramUserId;
+  }
+
+  public void setTelegramUserId(Long telegramUserId) {
+    this.telegramUserId = telegramUserId;
+  }
+
+  public String getTelegramLinkToken() {
+    return telegramLinkToken;
+  }
+
+  public void setTelegramLinkToken(String telegramLinkToken) {
+    this.telegramLinkToken = telegramLinkToken;
+  }
+
+  public Instant getTelegramLinkExpiresAt() {
+    return telegramLinkExpiresAt;
+  }
+
+  public void setTelegramLinkExpiresAt(Instant telegramLinkExpiresAt) {
+    this.telegramLinkExpiresAt = telegramLinkExpiresAt;
   }
 }

@@ -16,6 +16,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
   boolean existsByEmailIgnoreCase(String email);
 
+  Optional<User> findByTelegramLinkToken(String telegramLinkToken);
+
+  /** Whether a user other than `id` already has that Telegram account. */
+  boolean existsByTelegramUserIdAndIdNot(Long telegramUserId, Long id);
+
   /**
    * One page of the regular users whose name or email contains `search`, ignoring case; all of them
    * when `search` is null. The administrator is never listed.
