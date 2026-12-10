@@ -8,6 +8,7 @@ import {
   changePassword,
   deleteAvatar,
   getProfile,
+  getTelegramStatus,
   updateProfile,
   uploadAvatar,
 } from '../services/userService';
@@ -53,6 +54,7 @@ function png() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(getTelegramStatus).mockResolvedValue({ available: false, connected: false });
 });
 
 describe('B3 ProfilePage loading', () => {
@@ -391,5 +393,21 @@ describe('B3 ProfilePage administrator', () => {
     expect(screen.queryByRole('heading', { name: 'Cambiar contraseña' })).not.toBeInTheDocument();
     expect(screen.getByText(/se gestionan en la configuración/)).toBeInTheDocument();
     expect(screen.getByLabelText('Subir foto')).toBeInTheDocument();
+  });
+});
+
+describe('A3 ProfilePage Telegram card', () => {
+  test('a regular user has it', async () => {
+    await renderLoaded();
+
+    expect(await screen.findByRole('heading', { name: 'Telegram' })).toBeInTheDocument();
+    expect(getTelegramStatus).toHaveBeenCalledWith(ANA.id);
+  });
+
+  test('the administrator does not', async () => {
+    await renderLoaded(ADMIN);
+
+    expect(screen.queryByRole('heading', { name: 'Telegram' })).not.toBeInTheDocument();
+    expect(getTelegramStatus).not.toHaveBeenCalled();
   });
 });

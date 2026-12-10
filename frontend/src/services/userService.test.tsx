@@ -2,8 +2,11 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from './apiError';
 import {
   changePassword,
+  createTelegramLink,
   deleteAvatar,
+  disconnectTelegram,
   getProfile,
+  getTelegramStatus,
   updateProfile,
   uploadAvatar,
 } from './userService';
@@ -105,6 +108,42 @@ describe('B3 userService', () => {
     await expect(deleteAvatar(1)).resolves.toBeUndefined();
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toContain('/api/v1/users/1/avatar');
+    expect(init?.method).toBe('DELETE');
+  });
+});
+
+describe('A3 userService', () => {
+  test('getTelegramStatus reads the telegram sub-resource', async () => {
+    answer(200, { available: true, connected: false });
+
+    await expect(getTelegramStatus(1)).resolves.toEqual({ available: true, connected: false });
+    expect(vi.mocked(fetch).mock.calls[0][0]).toContain('/api/v1/users/1/telegram');
+  });
+
+  test('createTelegramLink posts to the link sub-resource and returns the link', async () => {
+    const link = { url: 'https://t.me/bot?start=abc', expiresAt: '2026-12-10T10:15:00Z' };
+    answer(200, link);
+
+    await expect(createTelegramLink(1)).resolves.toEqual(link);
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(url).toContain('/api/v1/users/1/telegram/link');
+    expect(init?.method).toBe('POST');
+  });
+
+  test('createTelegramLink turns a missing bot into an ApiError 503', async () => {
+    answer(503);
+
+    await expect(createTelegramLink(1)).rejects.toMatchObject({ status: 503 });
+  });
+
+  test('disconnectTelegram sends DELETE and expects no body', async () => {
+    answer(204);
+
+    await expect(disconnectTelegram(1)).resolves.toBeUndefined();
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(url).toContain('/api/v1/users/1/telegram');
     expect(init?.method).toBe('DELETE');
   });
 });

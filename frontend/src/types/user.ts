@@ -41,3 +41,17 @@ export interface PasswordChange {
   currentPassword: string;
   newPassword: string;
 }
+
+/** Mirrors the backend TelegramStatusDTO. */
+export interface TelegramStatus {
+  /** False when the application has no Telegram bot. */
+  available: boolean;
+  connected: boolean;
+}
+
+/** Mirrors the backend TelegramLinkDTO: the one-time link to the bot. */
+export interface TelegramLink {
+  url: string;
+  /** ISO instant (`2026-12-10T10:15:00Z`). */
+  expiresAt: string;
+}

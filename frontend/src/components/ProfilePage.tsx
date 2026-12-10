@@ -10,6 +10,7 @@ import { profileErrorCode, type ProfileError } from '../utils/profileForm';
 import PasswordCard from './PasswordCard';
 import ProfileAvatarCard from './ProfileAvatarCard';
 import ProfileDetailsCard from './ProfileDetailsCard';
+import ProfileTelegramCard from './ProfileTelegramCard';
 import './ProfilePage.css';
 
 const PROFILE_MESSAGES: Record<ProfileError, string> = {
@@ -65,8 +66,9 @@ export default function ProfilePage() {
             <ProfileDetailsCard profile={profile} onSaved={apply} />
           </Col>
           {profile.role !== 'ADMIN' && (
-            <Col lg={6}>
+            <Col lg={6} className="d-flex flex-column gap-4">
               <PasswordCard userId={profile.id} />
+              <ProfileTelegramCard userId={profile.id} />
             </Col>
           )}
         </Row>
