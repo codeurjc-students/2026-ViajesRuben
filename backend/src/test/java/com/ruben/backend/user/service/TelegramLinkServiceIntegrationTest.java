@@ -6,6 +6,10 @@ import com.ruben.backend.DatabaseCleaner;
 import com.ruben.backend.TestcontainersConfiguration;
 import com.ruben.backend.common.security.TripMateUserDetails;
 import com.ruben.backend.common.security.TripMateUserDetailsService;
+import com.ruben.backend.telegram.dto.Chat;
+import com.ruben.backend.telegram.dto.Message;
+import com.ruben.backend.telegram.dto.TelegramUser;
+import com.ruben.backend.telegram.dto.Update;
 import com.ruben.backend.user.StubTelegramBot;
 import com.ruben.backend.user.dto.RegisterRequest;
 import com.ruben.backend.user.dto.TelegramLinkDTO;
@@ -35,12 +39,16 @@ class TelegramLinkServiceIntegrationTest {
   @Autowired private UserRepository userRepository;
   @Autowired private TripMateUserDetailsService userDetailsService;
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private TelegramStartHandler startHandler;
+  @Autowired private TelegramReplies replies;
+  @Autowired private StubTelegramBot bot;
 
   private long anaId;
 
   @BeforeEach
   void setUp() {
     databaseCleaner.clear();
+    bot.sent().clear();
     anaId = registerAndLogIn("Ana", "ana@example.com");
   }
 
@@ -93,6 +101,22 @@ class TelegramLinkServiceIntegrationTest {
     assertThat(ana().getTelegramLinkExpiresAt()).isNull();
     assertThat(linkService.link(code, 555L)).isEqualTo(LinkResult.INVALID);
     assertThat(linkService.getStatus(anaId).connected()).isTrue();
+  }
+
+  @Test
+  void startWithTheCodeConnectsTheUserAndAnswersInTheChat() {
+    String code = codeOf(linkService.createLink(anaId));
+    SecurityContextHolder.clearContext(); // The bot has no logged-in user.
+    TelegramUser sender = new TelegramUser(555L, false, "Ana", null);
+
+    startHandler.handle(
+        new Update(
+            1, new Message(2, new Chat(555L, "private", null), sender, "/start " + code), null));
+
+    assertThat(ana().getTelegramUserId()).isEqualTo(555L);
+    assertThat(ana().getTelegramLinkToken()).isNull();
+    assertThat(bot.sent())
+        .containsExactly(new StubTelegramBot.Sent(555L, replies.forResult(LinkResult.CONNECTED)));
   }
 
   @Test
