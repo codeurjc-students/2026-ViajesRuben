@@ -23,6 +23,7 @@ This page explains how to run TripMate from the published Docker images, without
   - [Telegram settings](#telegram-settings)
   - [Creating the bot](#creating-the-bot)
   - [Connecting your account](#connecting-your-account)
+  - [Creating the group of a trip](#creating-the-group-of-a-trip)
 - [Stopping and resetting](#stopping-and-resetting)
 - [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
@@ -205,7 +206,7 @@ The free tier of Gemini has limits per minute and per day that depend on the mod
 
 ## Telegram
 
-Version 1.0 lets each user connect their Telegram account to TripMate; a group for each trip, invitations and notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+Version 1.0 lets each user connect their Telegram account to TripMate and the creator of a trip create its Telegram group; invitations and notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
 
 ### Telegram settings
 
@@ -243,6 +244,18 @@ With the bot enabled, try it with a regular user (the administrator has no Teleg
 3. Back in the profile, press **Comprobar conexión**: the card says "Telegram conectado". **Desconectar** removes the connection.
 
 The link works once and expires in 15 minutes; **Conectar Telegram** makes a new one.
+
+### Creating the group of a trip
+
+With the bot enabled and your account connected (see above), as the creator of a trip:
+
+1. Open the trip and press **Crear grupo de Telegram** in the "Telegram" block. Telegram opens in a new tab; if the browser blocks it, use "Abrir el enlace".
+2. In Telegram, **create the group first**, then choose it in the list that Telegram shows, add the bot and accept making it an administrator. Use the same Telegram account that you connected. The bot welcomes the group with the name of the trip.
+3. Back on the trip, press **Comprobar**: the block says "Grupo de Telegram vinculado".
+
+**If Telegram says "could not add user" the first time**, open the link again ("Abrir el enlace") and choose the same group: it works the second time. Telegram turns a new group into a supergroup while adding the bot as an administrator, and fails before it sends the `/start` message with the code, so nothing is linked until the second try.
+
+If the bot was added without being an administrator, it asks for it; make it one, with the permission to invite users. Removing the bot from the group unlinks it from the trip, and then you can create the group again. The link works once and expires in 15 minutes.
 
 ## Stopping and resetting
 
