@@ -1,4 +1,12 @@
-import type { CoverChange, ImageInfo, Page, Trip, TripData } from '../types';
+import type {
+  CoverChange,
+  ImageInfo,
+  Page,
+  Trip,
+  TripData,
+  TripTelegramLink,
+  TripTelegramStatus,
+} from '../types';
 import { request, sendJson } from './apiError';
 
 export const DEFAULT_PAGE_SIZE = 10;
@@ -55,4 +63,14 @@ export function deleteCover(id: number): Promise<void> {
 export async function applyCover(id: number, change: CoverChange): Promise<void> {
   if (change.kind === 'replace') await uploadCover(id, change.file);
   else if (change.kind === 'remove') await deleteCover(id);
+}
+
+/** The trip's Telegram group, only for its creator; answers 403 or 404. */
+export function getTripTelegramStatus(id: number): Promise<TripTelegramStatus> {
+  return request<TripTelegramStatus>(`${tripUrl(id)}/telegram`);
+}
+
+/** A one-time link to create the group; answers 409 (no Telegram, or group linked) or 503. */
+export function createTripTelegramLink(id: number): Promise<TripTelegramLink> {
+  return request<TripTelegramLink>(`${tripUrl(id)}/telegram/link`, { method: 'POST' });
 }

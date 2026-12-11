@@ -42,6 +42,9 @@ vi.mock('./services/tripService', () => ({
   getTrip: vi.fn(),
   getTrips: vi.fn(),
   setPublication: vi.fn(),
+  getTripTelegramStatus: vi
+    .fn()
+    .mockResolvedValue({ available: false, creatorConnected: false, groupLinked: false }),
 }));
 vi.mock('./services/activityLogService', () => ({ getActivityLog: vi.fn() }));
 vi.mock('./services/activityService', () => ({
