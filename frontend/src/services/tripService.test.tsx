@@ -2,10 +2,12 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import {
   applyCover,
   createTrip,
+  createTripTelegramLink,
   deleteCover,
   deleteTrip,
   getTrip,
   getTrips,
+  getTripTelegramStatus,
   setPublication,
   updateTrip,
   uploadCover,
@@ -198,4 +200,30 @@ test('I7 setPublication can unpublish and answers an ApiError 403 for another tr
   vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 403 } as Response);
 
   await expect(setPublication(9, true)).rejects.toMatchObject({ name: 'ApiError', status: 403 });
+});
+
+describe('A4 tripService', () => {
+  const answer = (body: unknown) =>
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(body),
+    } as Response);
+
+  test('getTripTelegramStatus reads the telegram sub-resource of the trip', async () => {
+    const status = { available: true, creatorConnected: true, groupLinked: false };
+    answer(status);
+
+    await expect(getTripTelegramStatus(5)).resolves.toEqual(status);
+    expect(vi.mocked(fetch).mock.calls[0][0]).toContain('/api/v1/trips/5/telegram');
+  });
+
+  test('createTripTelegramLink posts to the link sub-resource', async () => {
+    const link = { url: 'https://t.me/b?startgroup=c', expiresAt: '2027-01-01T10:15:00Z' };
+    answer(link);
+
+    await expect(createTripTelegramLink(5)).resolves.toEqual(link);
+    expect(vi.mocked(fetch).mock.calls[0][0]).toContain('/api/v1/trips/5/telegram/link');
+    expect(vi.mocked(fetch).mock.calls[0][1]).toMatchObject({ method: 'POST' });
+  });
 });

@@ -111,7 +111,9 @@ class TelegramLinkServiceIntegrationTest {
 
     startHandler.handle(
         new Update(
-            1, new Message(2, new Chat(555L, "private", null), sender, "/start " + code), null));
+            1,
+            new Message(2, new Chat(555L, "private", null), sender, "/start " + code, null),
+            null));
 
     assertThat(ana().getTelegramUserId()).isEqualTo(555L);
     assertThat(ana().getTelegramLinkToken()).isNull();

@@ -7,10 +7,12 @@ import { getPublicTrip } from './publicTripService';
 import {
   applyCover,
   createTrip,
+  createTripTelegramLink,
   deleteCover,
   deleteTrip,
   getTrip,
   getTrips,
+  getTripTelegramStatus,
   setPublication,
   updateTrip,
   uploadCover,
@@ -218,5 +220,34 @@ describe('I10 tripService.setPublication moderation against the REST API', () =>
     await asAdmin();
 
     await expect(setPublication(999_999_999, false)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('A4 tripService against a backend without a Telegram bot', () => {
+  test('without a session every Telegram operation is a 401', async () => {
+    await expect(getTripTelegramStatus(1)).rejects.toMatchObject({ status: 401 });
+    await expect(createTripTelegramLink(1)).rejects.toMatchObject({ status: 401 });
+  });
+
+  test('Telegram is not available, so no link can be created', async () => {
+    await newUser();
+    const trip = await createTrip(data);
+
+    await expect(getTripTelegramStatus(trip.id)).resolves.toEqual({
+      available: false,
+      creatorConnected: false,
+      groupLinked: false,
+    });
+    await expect(createTripTelegramLink(trip.id)).rejects.toMatchObject({ status: 503 });
+  });
+
+  test('another user`s trip is a 403', async () => {
+    await newUser();
+    const trip = await createTrip(data);
+    vi.restoreAllMocks();
+    await newUser('Bob');
+
+    await expect(getTripTelegramStatus(trip.id)).rejects.toMatchObject({ status: 403 });
+    await expect(createTripTelegramLink(trip.id)).rejects.toMatchObject({ status: 403 });
   });
 });

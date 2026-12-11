@@ -72,3 +72,17 @@ export interface PublicTripSummary {
   trip: PublicTrip;
   firstDays: DayPreview[];
 }
+
+/** Mirrors the backend TripTelegramStatusDTO. */
+export interface TripTelegramStatus {
+  /** False when the application has no Telegram bot. */
+  available: boolean;
+  creatorConnected: boolean;
+  groupLinked: boolean;
+}
+
+/** Mirrors the backend TripTelegramLinkDTO: the one-time link that creates the trip's group. */
+export interface TripTelegramLink {
+  url: string;
+  expiresAt: string;
+}

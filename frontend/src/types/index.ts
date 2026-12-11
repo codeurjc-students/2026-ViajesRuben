@@ -29,6 +29,8 @@ export type {
   PublicTripSummary,
   Trip,
   TripData,
+  TripTelegramLink,
+  TripTelegramStatus,
 } from './trip';
 export type {
   AdminUser,

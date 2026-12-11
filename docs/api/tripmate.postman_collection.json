@@ -970,6 +970,180 @@
       ]
     },
     {
+      "name": "Get trip Telegram status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/trips/1/telegram",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "trips",
+            "1",
+            "telegram"
+          ]
+        },
+        "description": "Whether Telegram is available, the creator has connected it and the trip has a group. Only the creator: 401, 403, 404."
+      },
+      "response": [
+        {
+          "name": "Status",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trips/1/telegram",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trips",
+                "1",
+                "telegram"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"available\": true,\n  \"creatorConnected\": true,\n  \"groupLinked\": false\n}"
+        }
+      ]
+    },
+    {
+      "name": "Create trip Telegram group link",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/trips/1/telegram/link",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "trips",
+            "1",
+            "telegram",
+            "link"
+          ]
+        },
+        "description": "A one-time t.me link that adds the bot to a group as an administrator that can invite users; valid for 15 minutes and it replaces the previous one. Only the creator. Answers 401, 403, 404, 503 when the bot is off and 409 without a connected Telegram or when the trip has a group."
+      },
+      "response": [
+        {
+          "name": "Link created",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trips/1/telegram/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trips",
+                "1",
+                "telegram",
+                "link"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"url\": \"https://t.me/example_bot?startgroup=EXAMPLE_ONE_TIME_CODE&admin=invite_users\",\n  \"expiresAt\": \"2026-12-11T10:15:00Z\"\n}"
+        },
+        {
+          "name": "Telegram not connected",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trips/1/telegram/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trips",
+                "1",
+                "telegram",
+                "link"
+              ]
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-11T10:00:00Z\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Connect your Telegram account first\",\n  \"path\": \"/api/v1/trips/1/telegram/link\"\n}"
+        },
+        {
+          "name": "Telegram not available",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/trips/1/telegram/link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "trips",
+                "1",
+                "telegram",
+                "link"
+              ]
+            }
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-11T10:00:00Z\",\n  \"status\": 503,\n  \"error\": \"Service Unavailable\",\n  \"message\": \"Telegram is not available\",\n  \"path\": \"/api/v1/trips/1/telegram/link\"\n}"
+        }
+      ]
+    },
+    {
       "name": "Get trip cost and remaining budget",
       "request": {
         "method": "GET",

@@ -106,7 +106,8 @@ class TelegramEnabledApiE2ETest {
                 2,
                 new Chat(TELEGRAM_ID, "private", null),
                 new TelegramUser(TELEGRAM_ID, false, "Ana", null),
-                "/start " + code),
+                "/start " + code,
+                null),
             null));
   }
 

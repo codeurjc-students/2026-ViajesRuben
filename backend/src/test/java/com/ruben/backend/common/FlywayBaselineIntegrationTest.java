@@ -56,7 +56,7 @@ class FlywayBaselineIntegrationTest {
                 "select concat(version, ' ', type) from flyway_schema_history"
                     + " order by installed_rank",
                 String.class))
-        .containsExactly("1 BASELINE", "2 SQL", "3 SQL");
+        .containsExactly("1 BASELINE", "2 SQL", "3 SQL", "4 SQL");
 
     var user = userRepository.findByEmail("existing@tripmate.com").orElseThrow();
     assertThat(user.getName()).isEqualTo("Existing User");

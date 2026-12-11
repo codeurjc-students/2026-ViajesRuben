@@ -22,6 +22,7 @@ import ItinerarySection from './ItinerarySection';
 import ParticipantsSection from './ParticipantsSection';
 import SpendingSection from './SpendingSection';
 import StoredImage from './StoredImage';
+import TripTelegramSection from './TripTelegramSection';
 import './TripDetailPage.css';
 
 /**
@@ -193,6 +194,7 @@ export default function TripDetailPage() {
         <ParticipantsSection tripId={trip.id} tripName={trip.name} canRemove={isCreator} />
       )}
       {trip && isCreator && <InvitationsSection tripId={trip.id} />}
+      {trip && isCreator && <TripTelegramSection tripId={trip.id} />}
     </Container>
   );
 }

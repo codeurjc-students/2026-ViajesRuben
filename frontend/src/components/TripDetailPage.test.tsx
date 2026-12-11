@@ -13,7 +13,12 @@ import { ApiError } from '../services/apiError';
 import { getConflicts } from '../services/conflictService';
 import { getInvitations } from '../services/invitationService';
 import { getParticipants, removeParticipant } from '../services/participantService';
-import { deleteTrip, getTrip, setPublication } from '../services/tripService';
+import {
+  deleteTrip,
+  getTrip,
+  getTripTelegramStatus,
+  setPublication,
+} from '../services/tripService';
 import {
   activityOf,
   ANA,
@@ -32,6 +37,8 @@ vi.mock('../services/tripService', () => ({
   deleteTrip: vi.fn(),
   getTrip: vi.fn(),
   setPublication: vi.fn(),
+  getTripTelegramStatus: vi.fn(),
+  createTripTelegramLink: vi.fn(),
 }));
 vi.mock('../services/activityLogService', () => ({ getActivityLog: vi.fn() }));
 vi.mock('../services/activityService', () => ({
@@ -83,6 +90,9 @@ beforeEach(() => {
   vi.mocked(getInvitations).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(getParticipants).mockReset().mockResolvedValue(pageOf([]));
   vi.mocked(removeParticipant).mockReset();
+  vi.mocked(getTripTelegramStatus)
+    .mockReset()
+    .mockResolvedValue({ available: true, creatorConnected: true, groupLinked: false });
 });
 
 describe('B4 TripDetailPage', () => {
@@ -911,5 +921,29 @@ describe('A2 TripDetailPage link to the AI reorganization', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar actividad' }));
 
     await waitFor(() => expect(screen.queryByRole('link', LINK)).not.toBeInTheDocument());
+  });
+});
+
+describe('A4 TripDetailPage', () => {
+  const telegramHeading = { name: 'Telegram', level: 2 };
+
+  test('the creator sees the Telegram block of the trip', async () => {
+    vi.mocked(getTrip).mockResolvedValue(trip);
+    renderRoutes(routes, '/trips/5');
+
+    expect(await screen.findByRole('heading', telegramHeading)).toBeInTheDocument();
+    expect(getTripTelegramStatus).toHaveBeenCalledWith(5);
+  });
+
+  test.each<[string, User]>([
+    ['a participant', ANA],
+    ['the administrator', { ...ANA, role: 'ADMIN' }],
+  ])('%s does not see the Telegram block', async (_who, user) => {
+    vi.mocked(getTrip).mockResolvedValue({ ...trip, creatorId: ANA.id + 1 });
+    renderRoutes(routes, '/trips/5', user);
+
+    await screen.findByRole('heading', { name: 'Verano en Roma' });
+    expect(screen.queryByRole('heading', telegramHeading)).not.toBeInTheDocument();
+    expect(getTripTelegramStatus).not.toHaveBeenCalled();
   });
 });
