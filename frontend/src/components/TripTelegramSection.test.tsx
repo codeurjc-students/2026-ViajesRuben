@@ -56,6 +56,16 @@ describe('A4 TripTelegramSection', () => {
     );
   });
 
+  test('the instructions are shown before the link is created', async () => {
+    renderSection();
+
+    await createButton();
+
+    expect(screen.getByText(/Crea antes un grupo en Telegram/)).toBeInTheDocument();
+    expect(screen.getByText(/Si Telegram muestra un error la primera vez/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Abrir el enlace' })).not.toBeInTheDocument();
+  });
+
   test('a linked group is only announced', async () => {
     renderSection(LINKED);
 

@@ -96,11 +96,14 @@ export default function TripTelegramSection({ tripId }: Readonly<{ tripId: numbe
     }
     return (
       <>
+        <p>
+          Crea antes un grupo en Telegram. Después pulsa «Crear grupo de Telegram», elígelo, añade
+          el bot y acepta hacerlo administrador. Si Telegram muestra un error la primera vez, vuelve
+          a abrir el enlace y elige el mismo grupo. El enlace caduca en 15 minutos.
+        </p>
         {linkUrl && (
           <>
             <p>
-              En Telegram, elige o crea un grupo, añade el bot y acepta hacerlo administrador. El
-              enlace caduca en 15 minutos.{' '}
               <a href={linkUrl} target="_blank" rel="noopener noreferrer">
                 Abrir el enlace
               </a>
