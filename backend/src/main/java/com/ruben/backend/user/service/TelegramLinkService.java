@@ -1,19 +1,17 @@
 package com.ruben.backend.user.service;
 
 import com.ruben.backend.common.error.TelegramUnavailableException;
+import com.ruben.backend.common.security.OneTimeCode;
 import com.ruben.backend.telegram.service.TelegramBot;
 import com.ruben.backend.user.dto.TelegramLinkDTO;
 import com.ruben.backend.user.dto.TelegramStatusDTO;
 import com.ruben.backend.user.entity.User;
 import com.ruben.backend.user.entity.UserStatus;
 import com.ruben.backend.user.repository.UserRepository;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Base64;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,12 +29,6 @@ public class TelegramLinkService {
   private static final Logger log = LoggerFactory.getLogger(TelegramLinkService.class);
 
   static final Duration CODE_LIFETIME = Duration.ofMinutes(15);
-  private static final int CODE_BYTES = 32;
-
-  /** What Telegram accepts as the `start` parameter. */
-  private static final Pattern CODE = Pattern.compile("[A-Za-z0-9_-]{1,64}");
-
-  private static final SecureRandom RANDOM = new SecureRandom();
 
   private final UserRepository userRepository;
   private final UserService userService;
@@ -85,7 +77,7 @@ public class TelegramLinkService {
         telegramBot
             .username()
             .orElseThrow(() -> new TelegramUnavailableException("Telegram is not available"));
-    String code = newCode();
+    String code = OneTimeCode.generate();
     Instant expiresAt = clock.instant().plus(CODE_LIFETIME).truncatedTo(ChronoUnit.MICROS);
     user.setTelegramLinkToken(code);
     user.setTelegramLinkExpiresAt(expiresAt);
@@ -114,7 +106,7 @@ public class TelegramLinkService {
    */
   @Transactional
   public LinkResult link(String code, long telegramUserId) {
-    if (code == null || !CODE.matcher(code).matches()) {
+    if (!OneTimeCode.isWellFormed(code)) {
       return LinkResult.INVALID;
     }
     User user = userRepository.findByTelegramLinkToken(code).orElse(null);
@@ -148,12 +140,5 @@ public class TelegramLinkService {
   private static void clearCode(User user) {
     user.setTelegramLinkToken(null);
     user.setTelegramLinkExpiresAt(null);
-  }
-
-  /** 32 random bytes as 43 URL-safe characters. */
-  private static String newCode() {
-    byte[] bytes = new byte[CODE_BYTES];
-    RANDOM.nextBytes(bytes);
-    return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
   }
 }

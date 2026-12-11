@@ -79,4 +79,13 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
   int clearCopiedFrom(@Param("id") Long id);
 
   List<Trip> findByCreatorIdAndNameIn(Long creatorId, Collection<String> names);
+
+  Optional<Trip> findByTelegramGroupCode(String telegramGroupCode);
+
+  Optional<Trip> findByTelegramGroupId(Long telegramGroupId);
+
+  boolean existsByTelegramGroupId(Long telegramGroupId);
+
+  /** A linked group whose invite link could not be created yet. */
+  boolean existsByTelegramGroupIdAndTelegramInviteLinkIsNull(Long telegramGroupId);
 }

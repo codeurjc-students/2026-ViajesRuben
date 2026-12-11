@@ -72,6 +72,19 @@ public class Trip {
   @JoinColumn(name = "copied_from_id")
   private Trip copiedFrom;
 
+  /** The chat id of the trip's Telegram group (A4); null while there is no group. */
+  @Column(unique = true)
+  private Long telegramGroupId;
+
+  /** The link to join that group; null until the bot is an administrator and can create it. */
+  private String telegramInviteLink;
+
+  /** The one-time code that links a group to the trip; null when there is none pending. */
+  @Column(length = 64, unique = true)
+  private String telegramGroupCode;
+
+  private Instant telegramGroupCodeExpiresAt;
+
   protected Trip() {}
 
   public Trip(
@@ -166,6 +179,38 @@ public class Trip {
 
   public void setCopiedFrom(Trip copiedFrom) {
     this.copiedFrom = copiedFrom;
+  }
+
+  public Long getTelegramGroupId() {
+    return telegramGroupId;
+  }
+
+  public void setTelegramGroupId(Long telegramGroupId) {
+    this.telegramGroupId = telegramGroupId;
+  }
+
+  public String getTelegramInviteLink() {
+    return telegramInviteLink;
+  }
+
+  public void setTelegramInviteLink(String telegramInviteLink) {
+    this.telegramInviteLink = telegramInviteLink;
+  }
+
+  public String getTelegramGroupCode() {
+    return telegramGroupCode;
+  }
+
+  public void setTelegramGroupCode(String telegramGroupCode) {
+    this.telegramGroupCode = telegramGroupCode;
+  }
+
+  public Instant getTelegramGroupCodeExpiresAt() {
+    return telegramGroupCodeExpiresAt;
+  }
+
+  public void setTelegramGroupCodeExpiresAt(Instant telegramGroupCodeExpiresAt) {
+    this.telegramGroupCodeExpiresAt = telegramGroupCodeExpiresAt;
   }
 
   /** Publishes the trip now; publishing a published trip changes nothing, not even its date. */

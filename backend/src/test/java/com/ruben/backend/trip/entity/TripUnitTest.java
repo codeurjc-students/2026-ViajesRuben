@@ -32,6 +32,17 @@ class TripUnitTest {
   }
 
   @Test
+  @Tag("A4")
+  void aNewTripHasNoTelegramGroup() {
+    Trip trip = trip();
+
+    assertThat(trip.getTelegramGroupId()).isNull();
+    assertThat(trip.getTelegramInviteLink()).isNull();
+    assertThat(trip.getTelegramGroupCode()).isNull();
+    assertThat(trip.getTelegramGroupCodeExpiresAt()).isNull();
+  }
+
+  @Test
   void publishingSetsTheFlagAndTheDate() {
     Trip trip = trip();
     // The date is kept in microseconds, so the lower bound is cut the same way.
