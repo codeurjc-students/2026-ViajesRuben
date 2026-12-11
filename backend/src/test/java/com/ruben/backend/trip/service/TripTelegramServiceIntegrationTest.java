@@ -6,6 +6,12 @@ import com.ruben.backend.DatabaseCleaner;
 import com.ruben.backend.TestcontainersConfiguration;
 import com.ruben.backend.common.security.TripMateUserDetails;
 import com.ruben.backend.common.security.TripMateUserDetailsService;
+import com.ruben.backend.telegram.dto.Chat;
+import com.ruben.backend.telegram.dto.ChatMember;
+import com.ruben.backend.telegram.dto.ChatMemberUpdated;
+import com.ruben.backend.telegram.dto.Message;
+import com.ruben.backend.telegram.dto.TelegramUser;
+import com.ruben.backend.telegram.dto.Update;
 import com.ruben.backend.trip.dto.TripTelegramStatusDTO;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.trip.repository.TripRepository;
@@ -45,6 +51,9 @@ class TripTelegramServiceIntegrationTest {
   @Autowired private UserRepository userRepository;
   @Autowired private TripMateUserDetailsService userDetailsService;
   @Autowired private JdbcTemplate jdbcTemplate;
+  @Autowired private TripTelegramGroupHandler groupHandler;
+  @Autowired private TripTelegramReplies replies;
+  @Autowired private StubTelegramBot bot;
 
   private long anaId;
   private long tripId;
@@ -52,6 +61,7 @@ class TripTelegramServiceIntegrationTest {
   @BeforeEach
   void setUp() {
     databaseCleaner.clear();
+    bot.sent().clear();
     anaId = userService.register(new RegisterRequest("Ana", "ana@example.com", "secret-pass")).id();
     User ana = userRepository.findById(anaId).orElseThrow();
     ana.setTelegramUserId(TELEGRAM_ID);
@@ -149,6 +159,60 @@ class TripTelegramServiceIntegrationTest {
 
     telegramService.unlinkGroup(-1_000_000_004_001L);
     assertThat(trip().getTelegramGroupId()).isNull();
+  }
+
+  private void botReceives(Message message, ChatMemberUpdated myChatMember) {
+    SecurityContextHolder.clearContext(); // The bot has no logged-in user.
+    groupHandler.handle(new Update(1, message, myChatMember));
+    logIn(anaId);
+  }
+
+  private void creatorSendsStart(String code) {
+    TelegramUser ana = new TelegramUser(TELEGRAM_ID, false, "Ana", null);
+    botReceives(
+        new Message(
+            2,
+            new Chat(CHAT_ID, "group", "Rome"),
+            ana,
+            "/start@" + StubTelegramBot.USERNAME + " " + code,
+            null),
+        null);
+  }
+
+  @Test
+  void startWithTheCodeLinksTheGroupStoresItsInviteLinkAndWelcomesIt() {
+    creatorSendsStart(newCode());
+
+    assertThat(trip().getTelegramGroupId()).isEqualTo(CHAT_ID);
+    assertThat(trip().getTelegramInviteLink()).startsWith("https://t.me/+");
+    assertThat(trip().getTelegramGroupCode()).isNull();
+    assertThat(bot.sent())
+        .containsExactly(new StubTelegramBot.Sent(CHAT_ID, replies.linked("Rome")));
+  }
+
+  @Test
+  void removingTheBotFromTheGroupUnlinksIt() {
+    creatorSendsStart(newCode());
+
+    botReceives(
+        null,
+        new ChatMemberUpdated(
+            new Chat(CHAT_ID, "group", "Rome"), null, new ChatMember("kicked", null)));
+
+    assertThat(trip().getTelegramGroupId()).isNull();
+    assertThat(trip().getTelegramInviteLink()).isNull();
+  }
+
+  @Test
+  void aSupergroupMigrationReplacesTheChatIdAndTheInviteLink() {
+    creatorSendsStart(newCode());
+    String oldLink = trip().getTelegramInviteLink();
+
+    botReceives(
+        new Message(3, new Chat(CHAT_ID, "group", "Rome"), null, null, -1_000_000_004_001L), null);
+
+    assertThat(trip().getTelegramGroupId()).isEqualTo(-1_000_000_004_001L);
+    assertThat(trip().getTelegramInviteLink()).startsWith("https://t.me/+").isNotEqualTo(oldLink);
   }
 
   @Test

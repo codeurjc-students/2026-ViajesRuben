@@ -199,6 +199,53 @@ class TelegramBotApiClientUnitTest {
   }
 
   @Test
+  void exportChatInviteLinkSendsTheChatAndReturnsTheLink() {
+    server
+        .expect(requestTo(BASE + "exportChatInviteLink"))
+        .andExpect(method(HttpMethod.POST))
+        .andExpect(jsonPath("$.chat_id").value(-100))
+        .andRespond(
+            withSuccess(
+                "{\"ok\": true, \"result\": \"https://t.me/+abc\"}", MediaType.APPLICATION_JSON));
+
+    assertThat(client.exportChatInviteLink(-100L)).isEqualTo("https://t.me/+abc");
+    server.verify();
+  }
+
+  @Test
+  void exportChatInviteLinkFailsWhenTheBotIsNotAnAdministrator() {
+    server
+        .expect(requestTo(BASE + "exportChatInviteLink"))
+        .andRespond(
+            withStatus(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(
+                    "{\"ok\": false, \"error_code\": 400,"
+                        + " \"description\": \"Bad Request: not enough rights\"}"));
+
+    assertThatThrownBy(() -> client.exportChatInviteLink(-100L))
+        .isInstanceOf(TelegramApiException.class)
+        .hasMessageContaining("not enough rights")
+        .hasMessageNotContaining(TOKEN);
+  }
+
+  @Test
+  void getUpdatesParsesTheMigrationOfAGroup() {
+    server
+        .expect(requestTo(BASE + "getUpdates"))
+        .andRespond(
+            withSuccess(
+                """
+                {"ok": true, "result": [{"update_id": 1, "message": {"message_id": 2,
+                  "chat": {"id": -100, "type": "group"}, "migrate_to_chat_id": -1000000000100}}]}
+                """,
+                MediaType.APPLICATION_JSON));
+
+    assertThat(client.getUpdates(0, 30).get(0).message().migrateToChatId())
+        .isEqualTo(-1_000_000_000_100L);
+  }
+
+  @Test
   void aConflictIsMappedWithTheDescriptionOfTelegram() {
     server
         .expect(requestTo(BASE + "getUpdates"))

@@ -97,6 +97,14 @@ public class TelegramBotApiClient implements TelegramBot {
         new ParameterizedTypeReference<ApiResponse<Object>>() {});
   }
 
+  @Override
+  public String exportChatInviteLink(long chatId) {
+    return call(
+        "exportChatInviteLink",
+        Map.of("chat_id", chatId),
+        new ParameterizedTypeReference<ApiResponse<String>>() {});
+  }
+
   private <T> T call(
       String method, Map<String, ?> body, ParameterizedTypeReference<ApiResponse<T>> type) {
     ApiResponse<T> response;

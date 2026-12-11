@@ -17,10 +17,18 @@ public class StubTelegramBot implements TelegramBot {
   public record Sent(long chatId, String text) {}
 
   private final List<Sent> sent = new ArrayList<>();
+  private int exportedLinks;
 
   @Override
   public void sendMessage(long chatId, String text) {
     sent.add(new Sent(chatId, text));
+  }
+
+  /** A different link every time, like Telegram. */
+  @Override
+  public String exportChatInviteLink(long chatId) {
+    exportedLinks++;
+    return "https://t.me/+invite" + exportedLinks;
   }
 
   @Override

@@ -42,7 +42,7 @@ class TelegramStartHandlerUnitTest {
   }
 
   private static Update update(String chatType, TelegramUser from, String text) {
-    return new Update(1, new Message(2, new Chat(CHAT_ID, chatType, null), from, text), null);
+    return new Update(1, new Message(2, new Chat(CHAT_ID, chatType, null), from, text, null), null);
   }
 
   @ParameterizedTest
@@ -89,7 +89,7 @@ class TelegramStartHandlerUnitTest {
   void updatesWithoutMessageOrSenderAreIgnored() {
     handler.handle(new Update(1, null, null));
     handler.handle(update("private", null, "/start a-code"));
-    handler.handle(new Update(1, new Message(2, null, ANA, "/start a-code"), null));
+    handler.handle(new Update(1, new Message(2, null, ANA, "/start a-code", null), null));
 
     verifyNoInteractions(linkService, telegramBot);
   }
