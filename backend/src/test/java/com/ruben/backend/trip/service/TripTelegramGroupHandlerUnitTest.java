@@ -1,6 +1,7 @@
 package com.ruben.backend.trip.service;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -99,7 +100,7 @@ class TripTelegramGroupHandlerUnitTest {
     InOrder order = inOrder(telegramService, telegramBot);
     order.verify(telegramService).linkGroup("a-code", 555L, CHAT_ID);
     order.verify(telegramBot).exportChatInviteLink(CHAT_ID);
-    order.verify(telegramService).storeInviteLink(CHAT_ID, LINK);
+    order.verify(telegramService).storeInviteLink(CHAT_ID, LINK, true);
     order.verify(telegramBot).sendMessage(CHAT_ID, replies.linked("Rome"));
   }
 
@@ -111,7 +112,7 @@ class TripTelegramGroupHandlerUnitTest {
 
     handler.handle(start("/start a-code"));
 
-    verify(telegramService, never()).storeInviteLink(anyLong(), anyString());
+    verify(telegramService, never()).storeInviteLink(anyLong(), anyString(), anyBoolean());
     verify(telegramBot).sendMessage(CHAT_ID, replies.linkedWithoutRights("Rome"));
   }
 
@@ -189,7 +190,7 @@ class TripTelegramGroupHandlerUnitTest {
 
     handler.handle(membership("supergroup", "administrator"));
 
-    verify(telegramService).storeInviteLink(CHAT_ID, LINK);
+    verify(telegramService).storeInviteLink(CHAT_ID, LINK, true);
     verify(telegramBot, never()).sendMessage(anyLong(), anyString());
   }
 
@@ -212,7 +213,7 @@ class TripTelegramGroupHandlerUnitTest {
     InOrder order = inOrder(telegramService, telegramBot);
     order.verify(telegramService).migrateGroup(CHAT_ID, NEW_CHAT_ID);
     order.verify(telegramBot).exportChatInviteLink(NEW_CHAT_ID);
-    order.verify(telegramService).storeInviteLink(NEW_CHAT_ID, LINK);
+    order.verify(telegramService).storeInviteLink(NEW_CHAT_ID, LINK, false);
   }
 
   @Test
@@ -222,7 +223,7 @@ class TripTelegramGroupHandlerUnitTest {
 
     handler.handle(migration());
 
-    verify(telegramService, never()).storeInviteLink(anyLong(), anyString());
+    verify(telegramService, never()).storeInviteLink(anyLong(), anyString(), anyBoolean());
     verify(telegramBot, never()).sendMessage(anyLong(), anyString());
   }
 

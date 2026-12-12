@@ -149,7 +149,7 @@ class TripTelegramServiceIntegrationTest {
     linkAsTheBot(newCode(), CHAT_ID);
     assertThat(telegramService.needsInviteLink(CHAT_ID)).isTrue();
 
-    telegramService.storeInviteLink(CHAT_ID, "https://t.me/+abc");
+    telegramService.storeInviteLink(CHAT_ID, "https://t.me/+abc", true);
     assertThat(telegramService.needsInviteLink(CHAT_ID)).isFalse();
 
     telegramService.migrateGroup(CHAT_ID, -1_000_000_004_001L);

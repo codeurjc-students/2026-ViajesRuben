@@ -12,6 +12,7 @@ import com.ruben.backend.invitation.entity.Invitation;
 import com.ruben.backend.invitation.entity.InvitationStatus;
 import com.ruben.backend.invitation.repository.InvitationRepository;
 import com.ruben.backend.notification.event.InvitationCreatedEvent;
+import com.ruben.backend.notification.event.ParticipantJoinedEvent;
 import com.ruben.backend.participation.service.ParticipationService;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.trip.service.TripAccessService;
@@ -213,6 +214,10 @@ public class InvitationService {
       User user = userRepository.getReferenceById(current.id());
       participationService.add(trip, user);
       invitation.accept(user);
+      // Sent after the commit: the new participant gets the group of the trip, if it has one (A5).
+      if (trip.getTelegramInviteLink() != null) {
+        eventPublisher.publishEvent(new ParticipantJoinedEvent(trip.getId(), current.id()));
+      }
     } else {
       invitation.reject();
     }

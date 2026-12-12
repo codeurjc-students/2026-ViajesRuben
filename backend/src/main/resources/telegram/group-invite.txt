@@ -1,0 +1,7 @@
+¡Hola! Ya puedes unirte al grupo de Telegram del viaje «{tripName}».
+
+Entra en el grupo con este enlace:
+{inviteLink}
+
+Y aquí tienes el viaje en TripMate:
+{tripLink}
