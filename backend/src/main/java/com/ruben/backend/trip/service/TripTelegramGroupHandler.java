@@ -58,7 +58,7 @@ public class TripTelegramGroupHandler implements TelegramUpdateHandler {
     if (message.migrateToChatId() != null) {
       long newChatId = message.migrateToChatId();
       telegramService.migrateGroup(chatId, newChatId);
-      createMissingInviteLink(newChatId);
+      createMissingInviteLink(newChatId, false);
       return;
     }
     String code = startCode(message.text());
@@ -76,7 +76,7 @@ public class TripTelegramGroupHandler implements TelegramUpdateHandler {
     if ("left".equals(status) || "kicked".equals(status)) {
       telegramService.unlinkGroup(chatId);
     } else if ("administrator".equals(status)) {
-      createMissingInviteLink(chatId);
+      createMissingInviteLink(chatId, true);
     }
   }
 
@@ -114,7 +114,7 @@ public class TripTelegramGroupHandler implements TelegramUpdateHandler {
     }
     if (result.outcome() != Outcome.LINKED) {
       reply(chatId, replies.failure(result.outcome()));
-    } else if (createMissingInviteLink(chatId)) {
+    } else if (createMissingInviteLink(chatId, true)) {
       reply(chatId, replies.linked(result.tripName()));
     } else {
       reply(chatId, replies.linkedWithoutRights(result.tripName()));
@@ -122,16 +122,18 @@ public class TripTelegramGroupHandler implements TelegramUpdateHandler {
   }
 
   /**
+   * @param notifyParticipants whether the participants get the new link (A5)
    * @return false if the group needs a link and Telegram did not give it, which is what happens
    *     while the bot is not an administrator
    */
-  private boolean createMissingInviteLink(long chatId) {
+  private boolean createMissingInviteLink(long chatId, boolean notifyParticipants) {
     if (!telegramService.needsInviteLink(chatId)) {
       return true;
     }
     try {
       // This call revokes the previous primary link: only reached when none is stored.
-      telegramService.storeInviteLink(chatId, telegramBot.exportChatInviteLink(chatId));
+      telegramService.storeInviteLink(
+          chatId, telegramBot.exportChatInviteLink(chatId), notifyParticipants);
       return true;
     } catch (TelegramApiException e) {
       log.info("The invite link of a group could not be created yet: {}", e.getMessage());

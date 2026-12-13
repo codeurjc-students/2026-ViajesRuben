@@ -12,8 +12,10 @@ import com.ruben.backend.common.error.ConflictException;
 import com.ruben.backend.common.error.ForbiddenException;
 import com.ruben.backend.common.error.ResourceNotFoundException;
 import com.ruben.backend.common.error.TelegramUnavailableException;
+import com.ruben.backend.notification.event.GroupInviteLinkStoredEvent;
 import com.ruben.backend.participation.service.ParticipationService;
 import com.ruben.backend.telegram.service.TelegramBot;
+import com.ruben.backend.trip.dto.GroupInvite;
 import com.ruben.backend.trip.dto.TripTelegramLinkDTO;
 import com.ruben.backend.trip.dto.TripTelegramStatusDTO;
 import com.ruben.backend.trip.entity.Trip;
@@ -40,6 +42,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @Tag("A4")
@@ -55,6 +58,7 @@ class TripTelegramServiceUnitTest {
   @Mock private AuthService authService;
   @Mock private ParticipationService participationService;
   @Mock private TelegramBot telegramBot;
+  @Mock private ApplicationEventPublisher eventPublisher;
 
   private TripTelegramService service;
   private User ana;
@@ -67,7 +71,11 @@ class TripTelegramServiceUnitTest {
         new TripAccessService(tripRepository, authService, participationService);
     service =
         new TripTelegramService(
-            tripRepository, accessService, telegramBot, Clock.fixed(NOW, ZoneOffset.UTC));
+            tripRepository,
+            accessService,
+            telegramBot,
+            eventPublisher,
+            Clock.fixed(NOW, ZoneOffset.UTC));
     ana = UserTestData.user(7L, "ana@example.com", Role.USER, UserStatus.ACTIVE);
     ana.setTelegramUserId(TELEGRAM_ID);
     trip = new Trip(ana, "Rome", "Rome", LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 17));
@@ -276,10 +284,50 @@ class TripTelegramServiceUnitTest {
     trip.setTelegramGroupId(CHAT_ID);
     when(tripRepository.findByTelegramGroupId(CHAT_ID)).thenReturn(Optional.of(trip));
 
-    service.storeInviteLink(CHAT_ID, "https://t.me/+abc");
+    service.storeInviteLink(CHAT_ID, "https://t.me/+abc", true);
 
     assertThat(trip.getTelegramInviteLink()).isEqualTo("https://t.me/+abc");
     verify(tripRepository).save(trip);
+  }
+
+  @Test
+  @Tag("A5")
+  void aStoredLinkThatTheParticipantsNeedIsAnnounced() {
+    trip.setTelegramGroupId(CHAT_ID);
+    when(tripRepository.findByTelegramGroupId(CHAT_ID)).thenReturn(Optional.of(trip));
+
+    service.storeInviteLink(CHAT_ID, "https://t.me/+abc", true);
+
+    verify(eventPublisher).publishEvent(new GroupInviteLinkStoredEvent(1L));
+  }
+
+  @Test
+  @Tag("A5")
+  void aLinkStoredAfterAMigrationIsNotAnnounced() {
+    trip.setTelegramGroupId(CHAT_ID);
+    when(tripRepository.findByTelegramGroupId(CHAT_ID)).thenReturn(Optional.of(trip));
+
+    service.storeInviteLink(CHAT_ID, "https://t.me/+abc", false);
+
+    verifyNoInteractions(eventPublisher);
+  }
+
+  @Test
+  @Tag("A5")
+  void theGroupInviteOfATripHasItsNameAndLink() {
+    trip.setTelegramInviteLink("https://t.me/+abc");
+    when(tripRepository.findById(1L)).thenReturn(Optional.of(trip));
+
+    assertThat(service.findGroupInvite(1L)).contains(new GroupInvite("Rome", "https://t.me/+abc"));
+  }
+
+  @Test
+  @Tag("A5")
+  void aMissingTripOrOneWithoutLinkHasNoGroupInvite() {
+    when(tripRepository.findById(1L)).thenReturn(Optional.of(trip));
+
+    assertThat(service.findGroupInvite(1L)).isEmpty();
+    assertThat(service.findGroupInvite(2L)).isEmpty();
   }
 
   @Test
@@ -312,11 +360,12 @@ class TripTelegramServiceUnitTest {
   void aChatThatIsNoTripsGroupChangesNothing() {
     when(tripRepository.findByTelegramGroupId(CHAT_ID)).thenReturn(Optional.empty());
 
-    service.storeInviteLink(CHAT_ID, "https://t.me/+abc");
+    service.storeInviteLink(CHAT_ID, "https://t.me/+abc", true);
     service.migrateGroup(CHAT_ID, -2002L);
     service.unlinkGroup(CHAT_ID);
 
     assertNothingLinked();
+    verifyNoInteractions(eventPublisher);
   }
 
   @Test

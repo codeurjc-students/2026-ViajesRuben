@@ -1,6 +1,7 @@
 package com.ruben.backend.participation.repository;
 
 import com.ruben.backend.participation.dto.ParticipantDTO;
+import com.ruben.backend.participation.dto.TelegramRecipient;
 import com.ruben.backend.participation.dto.TripParticipantCount;
 import com.ruben.backend.participation.entity.Participation;
 import java.util.Collection;
@@ -45,6 +46,23 @@ public interface ParticipationRepository extends JpaRepository<Participation, Lo
               + "where p.trip.id = :tripId",
       countQuery = "select count(p) from Participation p where p.trip.id = :tripId")
   Page<ParticipantDTO> findParticipantsByTripId(@Param("tripId") Long tripId, Pageable pageable);
+
+  /** The participants of the trip the bot can write to: connected to Telegram and not blocked. */
+  @Query(
+      "select new com.ruben.backend.participation.dto.TelegramRecipient(u.id, u.telegramUserId) "
+          + "from Participation p join p.user u where p.trip.id = :tripId "
+          + "and u.telegramUserId is not null "
+          + "and u.status = com.ruben.backend.user.entity.UserStatus.ACTIVE")
+  List<TelegramRecipient> findTelegramRecipients(@Param("tripId") Long tripId);
+
+  /** The same for one participant; empty if the bot cannot write to them. */
+  @Query(
+      "select new com.ruben.backend.participation.dto.TelegramRecipient(u.id, u.telegramUserId) "
+          + "from Participation p join p.user u where p.trip.id = :tripId and u.id = :userId "
+          + "and u.telegramUserId is not null "
+          + "and u.status = com.ruben.backend.user.entity.UserStatus.ACTIVE")
+  Optional<TelegramRecipient> findTelegramRecipient(
+      @Param("tripId") Long tripId, @Param("userId") Long userId);
 
   /** Deletes every participation of a trip without loading them; used when the trip is deleted. */
   @Modifying(flushAutomatically = true)

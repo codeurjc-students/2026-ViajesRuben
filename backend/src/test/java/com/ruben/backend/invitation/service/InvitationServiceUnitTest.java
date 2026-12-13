@@ -20,6 +20,7 @@ import com.ruben.backend.invitation.entity.Invitation;
 import com.ruben.backend.invitation.entity.InvitationStatus;
 import com.ruben.backend.invitation.repository.InvitationRepository;
 import com.ruben.backend.notification.event.InvitationCreatedEvent;
+import com.ruben.backend.notification.event.ParticipantJoinedEvent;
 import com.ruben.backend.participation.service.ParticipationService;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.trip.service.TripAccessService;
@@ -441,6 +442,47 @@ class InvitationServiceUnitTest {
     assertThat(invitation.getStatus()).isEqualTo(InvitationStatus.REJECTED);
     assertThat(invitation.getRespondedAt()).isNotNull();
     assertThat(dto.status()).isEqualTo(InvitationStatus.REJECTED);
+  }
+
+  private Invitation carlosInvitationToAccept() {
+    carlosIsLoggedIn();
+    Invitation invitation = invitationFor("carlos@example.com");
+    when(invitationRepository.findWithDetailsById(5L)).thenReturn(Optional.of(invitation));
+    return invitation;
+  }
+
+  @Test
+  @Tag("A5")
+  void acceptingOnATripWithAGroupLinkAnnouncesTheNewParticipant() {
+    trip.setTelegramInviteLink("https://t.me/+abc");
+    carlosInvitationToAccept();
+    when(userRepository.getReferenceById(8L)).thenReturn(carlos);
+
+    invitationService.respond(5L, InvitationStatus.ACCEPTED);
+
+    verify(eventPublisher).publishEvent(new ParticipantJoinedEvent(1L, 8L));
+  }
+
+  @Test
+  @Tag("A5")
+  void acceptingOnATripWithoutAGroupLinkAnnouncesNothing() {
+    carlosInvitationToAccept();
+    when(userRepository.getReferenceById(8L)).thenReturn(carlos);
+
+    invitationService.respond(5L, InvitationStatus.ACCEPTED);
+
+    verifyNoInteractions(eventPublisher);
+  }
+
+  @Test
+  @Tag("A5")
+  void rejectingAnnouncesNothing() {
+    trip.setTelegramInviteLink("https://t.me/+abc");
+    carlosInvitationToAccept();
+
+    invitationService.respond(5L, InvitationStatus.REJECTED);
+
+    verifyNoInteractions(eventPublisher);
   }
 
   @Test

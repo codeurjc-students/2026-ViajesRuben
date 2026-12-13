@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ruben.backend.common.error.ConflictException;
+import com.ruben.backend.participation.dto.TelegramRecipient;
 import com.ruben.backend.participation.dto.TripParticipantCount;
 import com.ruben.backend.participation.entity.Participation;
 import com.ruben.backend.participation.repository.ParticipationRepository;
@@ -20,6 +21,7 @@ import com.ruben.backend.user.entity.UserStatus;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -105,6 +107,24 @@ class ParticipationServiceUnitTest {
     assertThat(participationService.countByTrips(List.of())).isEmpty();
 
     verifyNoInteractions(participationRepository);
+  }
+
+  @Test
+  @Tag("A5")
+  void findTelegramRecipientsAsksTheRepositoryForTheParticipantsTheBotCanWriteTo() {
+    TelegramRecipient carlos = new TelegramRecipient(8L, 800L);
+    when(participationRepository.findTelegramRecipients(1L)).thenReturn(List.of(carlos));
+
+    assertThat(participationService.findTelegramRecipients(1L)).containsExactly(carlos);
+  }
+
+  @Test
+  @Tag("A5")
+  void findTelegramRecipientAsksTheRepositoryByTripAndUser() {
+    TelegramRecipient carlos = new TelegramRecipient(8L, 800L);
+    when(participationRepository.findTelegramRecipient(1L, 8L)).thenReturn(Optional.of(carlos));
+
+    assertThat(participationService.findTelegramRecipient(1L, 8L)).contains(carlos);
   }
 
   @Test

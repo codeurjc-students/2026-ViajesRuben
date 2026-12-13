@@ -571,3 +571,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
 - **Context Files:** Some Claude Code configuration and a plan for A4.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, and committed each stage after reviewing it. Every part of the code and tests was reviewed and understood by the student.
+
+#### Record 5.6 — Send invitations through Telegram (A5)
+
+- **Date:** 12/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help implement A5, sending the participants with a connected Telegram account a private message from the bot with the group invite link and a link to the trip, with its tests and documentation.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.346; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows; effort medium; modes plan → auto
+- **How it was used:**
+  - Used as a support agent to draft the plan, and to write parts of the code (the events, the listener, the message text, the repository queries), the unit, integration and REST API tests, the guides and the changelog entry.
+  - The student set the scope, the rules and the three stages in the request, changed the plan so that the message is sent as plain text, and edited and wrote by hand parts of the code, the tests and the documentation while reviewing each stage.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
+- **Context Files:** Some Claude Code configuration and a plan for A5.
+- **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, committed each stage after reviewing it, and tried the message with a real Telegram bot. Every part of the code and tests was reviewed and understood by the student.

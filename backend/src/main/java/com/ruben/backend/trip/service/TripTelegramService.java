@@ -3,7 +3,9 @@ package com.ruben.backend.trip.service;
 import com.ruben.backend.common.error.ConflictException;
 import com.ruben.backend.common.error.TelegramUnavailableException;
 import com.ruben.backend.common.security.OneTimeCode;
+import com.ruben.backend.notification.event.GroupInviteLinkStoredEvent;
 import com.ruben.backend.telegram.service.TelegramBot;
+import com.ruben.backend.trip.dto.GroupInvite;
 import com.ruben.backend.trip.dto.TripTelegramLinkDTO;
 import com.ruben.backend.trip.dto.TripTelegramStatusDTO;
 import com.ruben.backend.trip.entity.Trip;
@@ -14,9 +16,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,22 +43,28 @@ public class TripTelegramService {
   private final TripRepository tripRepository;
   private final TripAccessService tripAccessService;
   private final TelegramBot telegramBot;
+  private final ApplicationEventPublisher eventPublisher;
   private final Clock clock;
 
   @Autowired
   public TripTelegramService(
-      TripRepository tripRepository, TripAccessService tripAccessService, TelegramBot telegramBot) {
-    this(tripRepository, tripAccessService, telegramBot, Clock.systemUTC());
+      TripRepository tripRepository,
+      TripAccessService tripAccessService,
+      TelegramBot telegramBot,
+      ApplicationEventPublisher eventPublisher) {
+    this(tripRepository, tripAccessService, telegramBot, eventPublisher, Clock.systemUTC());
   }
 
   TripTelegramService(
       TripRepository tripRepository,
       TripAccessService tripAccessService,
       TelegramBot telegramBot,
+      ApplicationEventPublisher eventPublisher,
       Clock clock) {
     this.tripRepository = tripRepository;
     this.tripAccessService = tripAccessService;
     this.telegramBot = telegramBot;
+    this.eventPublisher = eventPublisher;
     this.clock = clock;
   }
 
@@ -142,9 +152,25 @@ public class TripTelegramService {
     return tripRepository.existsByTelegramGroupIdAndTelegramInviteLinkIsNull(chatId);
   }
 
-  /** Does nothing if no trip has that group. */
+  /**
+   * The name and invite link of the trip's group; empty if the trip does not exist or has no link.
+   */
+  @Transactional(readOnly = true)
+  public Optional<GroupInvite> findGroupInvite(Long tripId) {
+    return tripRepository
+        .findById(tripId)
+        .filter(trip -> trip.getTelegramInviteLink() != null)
+        .map(trip -> new GroupInvite(trip.getName(), trip.getTelegramInviteLink()));
+  }
+
+  /**
+   * Does nothing if no trip has that group.
+   *
+   * @param notifyParticipants whether the participants must get the link (A5); not when it is
+   *     created again after a supergroup migration, because they are already in the group
+   */
   @Transactional
-  public void storeInviteLink(long chatId, String inviteLink) {
+  public void storeInviteLink(long chatId, String inviteLink, boolean notifyParticipants) {
     tripRepository
         .findByTelegramGroupId(chatId)
         .ifPresent(
@@ -152,6 +178,9 @@ public class TripTelegramService {
               trip.setTelegramInviteLink(inviteLink);
               tripRepository.save(trip);
               log.info("Trip {}: invite link of its Telegram group stored", trip.getId());
+              if (notifyParticipants) {
+                eventPublisher.publishEvent(new GroupInviteLinkStoredEvent(trip.getId()));
+              }
             });
   }
 

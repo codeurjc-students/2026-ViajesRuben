@@ -1,13 +1,16 @@
 package com.ruben.backend.participation.service;
 
 import com.ruben.backend.common.error.ConflictException;
+import com.ruben.backend.participation.dto.TelegramRecipient;
 import com.ruben.backend.participation.entity.Participation;
 import com.ruben.backend.participation.repository.ParticipationRepository;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.user.entity.User;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,6 +59,18 @@ public class ParticipationService {
           .forEach(row -> counts.put(row.tripId(), row.count()));
     }
     return counts;
+  }
+
+  /** The participants the Telegram bot can write to (A5); the creator is not one of them. */
+  @Transactional(readOnly = true)
+  public List<TelegramRecipient> findTelegramRecipients(Long tripId) {
+    return participationRepository.findTelegramRecipients(tripId);
+  }
+
+  /** The participant, if the Telegram bot can write to them (A5). */
+  @Transactional(readOnly = true)
+  public Optional<TelegramRecipient> findTelegramRecipient(Long tripId, Long userId) {
+    return participationRepository.findTelegramRecipient(tripId, userId);
   }
 
   /**

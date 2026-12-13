@@ -2,14 +2,8 @@ package com.ruben.backend.notification.service;
 
 import com.ruben.backend.notification.config.MailProperties;
 import com.ruben.backend.notification.event.InvitationCreatedEvent;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,7 +16,6 @@ import org.springframework.stereotype.Component;
 public class InvitationEmailComposer {
 
   private static final String TEMPLATE = "mail/invitation.txt";
-  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(inviterName|tripName|link)}");
 
   private final String subjectTemplate;
   private final String bodyTemplate;
@@ -30,7 +23,7 @@ public class InvitationEmailComposer {
 
   @Autowired
   public InvitationEmailComposer(MailProperties properties) {
-    this(properties, readTemplate());
+    this(properties, TextTemplates.read(TEMPLATE));
   }
 
   InvitationEmailComposer(MailProperties properties, String template) {
@@ -47,36 +40,12 @@ public class InvitationEmailComposer {
   public EmailContent compose(InvitationCreatedEvent event) {
     Map<String, String> values =
         Map.of(
-            "inviterName", plain(event.inviterName()),
-            "tripName", plain(event.tripName()),
+            "inviterName", TextTemplates.plain(event.inviterName()),
+            "tripName", TextTemplates.plain(event.tripName()),
             "link", publicUrl + "/invitations/" + event.token());
     return new EmailContent(
-        event.invitedEmail(), fill(subjectTemplate, values), fill(bodyTemplate, values));
-  }
-
-  /**
-   * One pass over the template, so a name that looks like a placeholder is never replaced again.
-   */
-  private static String fill(String template, Map<String, String> values) {
-    Matcher matcher = PLACEHOLDER.matcher(template);
-    StringBuilder result = new StringBuilder();
-    while (matcher.find()) {
-      matcher.appendReplacement(result, Matcher.quoteReplacement(values.get(matcher.group(1))));
-    }
-    matcher.appendTail(result);
-    return result.toString();
-  }
-
-  /** Names are typed by users: line breaks and other control characters must not reach a header. */
-  private static String plain(String text) {
-    return text.replaceAll("\\p{Cntrl}+", " ").strip();
-  }
-
-  private static String readTemplate() {
-    try (var input = new ClassPathResource(TEMPLATE).getInputStream()) {
-      return new String(input.readAllBytes(), StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read the email template " + TEMPLATE, e);
-    }
+        event.invitedEmail(),
+        TextTemplates.fill(subjectTemplate, values),
+        TextTemplates.fill(bodyTemplate, values));
   }
 }

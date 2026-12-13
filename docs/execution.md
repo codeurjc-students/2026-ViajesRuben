@@ -206,7 +206,7 @@ The free tier of Gemini has limits per minute and per day that depend on the mod
 
 ## Telegram
 
-Version 1.0 lets each user connect their Telegram account to TripMate and the creator of a trip create its Telegram group; invitations and notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+Version 1.0 lets each user connect their Telegram account to TripMate, the creator of a trip create its Telegram group and the participants receive it in a private message; notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
 
 ### Telegram settings
 
@@ -256,6 +256,17 @@ With the bot enabled and your account connected (see above), as the creator of a
 **If Telegram says "could not add user" the first time**, open the link again ("Abrir el enlace") and choose the same group: it works the second time. Telegram turns a new group into a supergroup while adding the bot as an administrator, and fails before it sends the `/start` message with the code, so nothing is linked until the second try.
 
 If the bot was added without being an administrator, it asks for it; make it one, with the permission to invite users. Removing the bot from the group unlinks it from the trip, and then you can create the group again. The link works once and expires in 15 minutes.
+
+### Receiving the group by Telegram
+
+The participants of a trip with a connected account get a private message from the bot with the invite link of the group and a link to the trip. You need two TripMate users, each connected to a **different** Telegram account: the creator does not get the message.
+
+1. As the creator, connect your account and create the group of a trip (see above).
+2. Log in as the second user, for example in a private window, and connect their account from **Mi perfil** (see [Connecting your account](#connecting-your-account)).
+3. As the creator, invite the email of the second user in the "Invitaciones" section of the trip.
+4. As the second user, accept the invitation. The bot sends them the message in their private chat.
+
+Accepting first and creating the group afterwards works too: the message is sent to the participants when the group is linked. It is only sent at those two moments, so a user who connects Telegram later does not get it. The link to the trip starts with `APP_PUBLIC_URL` (see [Links that work from another device](#links-that-work-from-another-device)): with the default `https://localhost` it only works on the computer that runs the application, and Telegram may not show it as a link.
 
 ## Stopping and resetting
 
