@@ -152,6 +152,12 @@ public class TripTelegramService {
     return tripRepository.existsByTelegramGroupIdAndTelegramInviteLinkIsNull(chatId);
   }
 
+  /** The chat id of the trip's group; empty if the trip does not exist or has no group. */
+  @Transactional(readOnly = true)
+  public Optional<Long> findGroupChatId(Long tripId) {
+    return tripRepository.findById(tripId).map(Trip::getTelegramGroupId);
+  }
+
   /**
    * The name and invite link of the trip's group; empty if the trip does not exist or has no link.
    */

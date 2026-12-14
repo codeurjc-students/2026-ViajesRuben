@@ -331,6 +331,24 @@ class TripTelegramServiceUnitTest {
   }
 
   @Test
+  @Tag("A6")
+  void theGroupChatOfATripIsFound() {
+    trip.setTelegramGroupId(CHAT_ID);
+    when(tripRepository.findById(1L)).thenReturn(Optional.of(trip));
+
+    assertThat(service.findGroupChatId(1L)).contains(CHAT_ID);
+  }
+
+  @Test
+  @Tag("A6")
+  void aMissingTripOrOneWithoutGroupHasNoChat() {
+    when(tripRepository.findById(1L)).thenReturn(Optional.of(trip));
+
+    assertThat(service.findGroupChatId(1L)).isEmpty();
+    assertThat(service.findGroupChatId(2L)).isEmpty();
+  }
+
+  @Test
   void aSupergroupMigrationMovesTheGroupAndDropsTheOldInviteLink() {
     trip.setTelegramGroupId(CHAT_ID);
     trip.setTelegramInviteLink("https://t.me/+old");

@@ -214,10 +214,9 @@ public class InvitationService {
       User user = userRepository.getReferenceById(current.id());
       participationService.add(trip, user);
       invitation.accept(user);
-      // Sent after the commit: the new participant gets the group of the trip, if it has one (A5).
-      if (trip.getTelegramInviteLink() != null) {
-        eventPublisher.publishEvent(new ParticipantJoinedEvent(trip.getId(), current.id()));
-      }
+      // Handled after the commit: the invite to the new participant (A5) and the group notice (A6).
+      eventPublisher.publishEvent(
+          new ParticipantJoinedEvent(trip.getId(), current.id(), current.name()));
     } else {
       invitation.reject();
     }

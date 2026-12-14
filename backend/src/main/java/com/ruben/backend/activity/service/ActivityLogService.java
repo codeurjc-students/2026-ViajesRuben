@@ -9,6 +9,7 @@ import com.ruben.backend.common.dto.PageDTO;
 import com.ruben.backend.common.error.BadRequestException;
 import com.ruben.backend.common.error.ForbiddenException;
 import com.ruben.backend.common.error.ResourceNotFoundException;
+import com.ruben.backend.notification.event.ItineraryChangedEvent;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.trip.service.TripAccessService;
 import com.ruben.backend.user.dto.UserDTO;
@@ -16,6 +17,7 @@ import com.ruben.backend.user.repository.UserRepository;
 import com.ruben.backend.user.service.AuthService;
 import java.util.List;
 import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -24,7 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The trip's change log (I4). It only writes what {@link ActivityService} tells it, inside the
  * transaction of the change itself (it never opens its own), so a change that fails leaves no line.
- * Who may change the itinerary has already been decided by the caller.
+ * Every itinerary write goes through here, so it also announces the change (A6). Who may change the
+ * itinerary has already been decided by the caller.
  */
 @Service
 public class ActivityLogService {
@@ -36,16 +39,19 @@ public class ActivityLogService {
   private final UserRepository userRepository;
   private final AuthService authService;
   private final TripAccessService tripAccessService;
+  private final ApplicationEventPublisher eventPublisher;
 
   public ActivityLogService(
       ActivityLogEntryRepository entryRepository,
       UserRepository userRepository,
       AuthService authService,
-      TripAccessService tripAccessService) {
+      TripAccessService tripAccessService,
+      ApplicationEventPublisher eventPublisher) {
     this.entryRepository = entryRepository;
     this.userRepository = userRepository;
     this.authService = authService;
     this.tripAccessService = tripAccessService;
+    this.eventPublisher = eventPublisher;
   }
 
   /**
@@ -124,5 +130,10 @@ public class ActivityLogService {
             current.name(),
             action,
             changedFields.isEmpty() ? null : String.join(",", changedFields)));
+    if (action != ActivityLogAction.UPDATED || !changedFields.isEmpty()) {
+      eventPublisher.publishEvent(
+          new ItineraryChangedEvent(
+              trip.getId(), current.name(), action, activityName, List.copyOf(changedFields)));
+    }
   }
 }

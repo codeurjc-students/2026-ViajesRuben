@@ -13,6 +13,7 @@ import com.ruben.backend.common.error.BadRequestException;
 import com.ruben.backend.common.error.ConflictException;
 import com.ruben.backend.common.error.ForbiddenException;
 import com.ruben.backend.common.error.ResourceNotFoundException;
+import com.ruben.backend.notification.event.ParticipantLeftEvent;
 import com.ruben.backend.participation.dto.ParticipantDTO;
 import com.ruben.backend.participation.entity.Participation;
 import com.ruben.backend.participation.repository.ParticipationRepository;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -50,6 +52,7 @@ class ParticipantServiceUnitTest {
   @Mock private ParticipationRepository participationRepository;
   @Mock private TripAccessService tripAccessService;
   @Mock private AuthService authService;
+  @Mock private ApplicationEventPublisher eventPublisher;
 
   private ParticipantService participantService;
   private User ana;
@@ -59,7 +62,8 @@ class ParticipantServiceUnitTest {
   @BeforeEach
   void setUp() {
     participantService =
-        new ParticipantService(participationRepository, tripAccessService, authService);
+        new ParticipantService(
+            participationRepository, tripAccessService, authService, eventPublisher);
     ana = UserTestData.user(7L, "ana@example.com", Role.USER, UserStatus.ACTIVE);
     bob = UserTestData.user(8L, "bob@example.com", Role.USER, UserStatus.ACTIVE);
     trip = new Trip(ana, "Trip", "Rome", LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 17));
@@ -155,6 +159,32 @@ class ParticipantServiceUnitTest {
   }
 
   @Test
+  @Tag("A6")
+  void removingAParticipantAnnouncesWhoRemovedWhom() {
+    loggedInAs(ana);
+    when(tripAccessService.findForParticipantRemoval(1L, 8L)).thenReturn(trip);
+    when(participationRepository.findByTripIdAndUserId(1L, 8L))
+        .thenReturn(Optional.of(new Participation(trip, bob)));
+
+    participantService.remove(1L, 8L);
+
+    verify(eventPublisher).publishEvent(new ParticipantLeftEvent(1L, bob.getName(), ana.getName()));
+  }
+
+  @Test
+  @Tag("A6")
+  void leavingAnnouncesItWithoutARemover() {
+    loggedInAs(bob);
+    when(tripAccessService.findForParticipantRemoval(1L, 8L)).thenReturn(trip);
+    when(participationRepository.findByTripIdAndUserId(1L, 8L))
+        .thenReturn(Optional.of(new Participation(trip, bob)));
+
+    participantService.remove(1L, 8L);
+
+    verify(eventPublisher).publishEvent(new ParticipantLeftEvent(1L, bob.getName(), null));
+  }
+
+  @Test
   void aParticipantLeavesTheTrip() {
     loggedInAs(bob);
     Participation participation = new Participation(trip, bob);
@@ -176,6 +206,7 @@ class ParticipantServiceUnitTest {
         .isInstanceOf(ConflictException.class)
         .hasMessage("The creator cannot leave the trip; delete it instead");
     verify(participationRepository, never()).delete(org.mockito.ArgumentMatchers.any());
+    verifyNoInteractions(eventPublisher);
   }
 
   @Test
@@ -188,6 +219,7 @@ class ParticipantServiceUnitTest {
         .isInstanceOf(ResourceNotFoundException.class)
         .hasMessage("Participant not found");
     verify(participationRepository, never()).delete(org.mockito.ArgumentMatchers.any());
+    verifyNoInteractions(eventPublisher);
   }
 
   @Test

@@ -206,7 +206,7 @@ The free tier of Gemini has limits per minute and per day that depend on the mod
 
 ## Telegram
 
-Version 1.0 lets each user connect their Telegram account to TripMate, the creator of a trip create its Telegram group and the participants receive it in a private message; notifications come next. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+Version 1.0 lets each user connect their Telegram account to TripMate, the creator of a trip create its Telegram group the participants receive it in a private message and the group is told about the changes of the trip. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
 
 ### Telegram settings
 
@@ -267,6 +267,16 @@ The participants of a trip with a connected account get a private message from t
 4. As the second user, accept the invitation. The bot sends them the message in their private chat.
 
 Accepting first and creating the group afterwards works too: the message is sent to the participants when the group is linked. It is only sent at those two moments, so a user who connects Telegram later does not get it. The link to the trip starts with `APP_PUBLIC_URL` (see [Links that work from another device](#links-that-work-from-another-device)): with the default `https://localhost` it only works on the computer that runs the application, and Telegram may not show it as a link.
+
+### Trip changes in the group
+
+With the bot enabled, your account connected and the group of a trip created (see above), change something in that trip and read the group:
+
+1. **Dates:** edit the trip and change its start or end date. Changing only the name or the description sends nothing.
+2. **Itinerary:** add, edit or delete an activity.
+3. **Participants:** with the second user of the previous section, leave the trip or, as the creator, remove them. Accepting a new invitation tells the group too.
+
+Each change sends one message in Spanish, with a link to the trip. A trip without a group gets nothing.
 
 ## Stopping and resetting
 

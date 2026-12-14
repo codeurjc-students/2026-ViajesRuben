@@ -15,6 +15,7 @@ import com.ruben.backend.activity.repository.ActivityLogEntryRepository;
 import com.ruben.backend.common.dto.PageDTO;
 import com.ruben.backend.common.error.BadRequestException;
 import com.ruben.backend.common.error.ForbiddenException;
+import com.ruben.backend.notification.event.ItineraryChangedEvent;
 import com.ruben.backend.trip.entity.Trip;
 import com.ruben.backend.trip.service.TripAccessService;
 import com.ruben.backend.user.UserTestData;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -47,6 +49,7 @@ class ActivityLogServiceUnitTest {
   @Mock private UserRepository userRepository;
   @Mock private AuthService authService;
   @Mock private TripAccessService tripAccessService;
+  @Mock private ApplicationEventPublisher eventPublisher;
 
   private ActivityLogService activityLogService;
   private User ana;
@@ -57,7 +60,8 @@ class ActivityLogServiceUnitTest {
   @BeforeEach
   void setUp() {
     activityLogService =
-        new ActivityLogService(entryRepository, userRepository, authService, tripAccessService);
+        new ActivityLogService(
+            entryRepository, userRepository, authService, tripAccessService, eventPublisher);
     ana = UserTestData.user(7L, "ana@example.com", Role.USER, UserStatus.ACTIVE);
     bob = UserTestData.user(8L, "bob@example.com", Role.USER, UserStatus.ACTIVE);
     bob.setName("Bob");
@@ -117,6 +121,44 @@ class ActivityLogServiceUnitTest {
     assertThat(entry.getActivityName()).isEqualTo("Colosseum");
     assertThat(entry.getUserName()).isEqualTo("Bob");
     assertThat(entry.getChangedFields()).isNull();
+  }
+
+  // --- announcing the change (A6) ---
+
+  private ItineraryChangedEvent event(ActivityLogAction action, List<String> changedFields) {
+    return new ItineraryChangedEvent(1L, "Bob", action, "Colosseum", changedFields);
+  }
+
+  @Test
+  @Tag("A6")
+  void addingAnActivityIsAnnounced() {
+    activityLogService.recordCreated(trip, activity);
+
+    verify(eventPublisher).publishEvent(event(ActivityLogAction.CREATED, List.of()));
+  }
+
+  @Test
+  @Tag("A6")
+  void anEditIsAnnouncedWithTheChangedFields() {
+    activityLogService.recordUpdated(trip, activity, List.of("name", "date"));
+
+    verify(eventPublisher).publishEvent(event(ActivityLogAction.UPDATED, List.of("name", "date")));
+  }
+
+  @Test
+  @Tag("A6")
+  void anEditThatChangesNothingIsNotAnnounced() {
+    activityLogService.recordUpdated(trip, activity, List.of());
+
+    verifyNoInteractions(eventPublisher);
+  }
+
+  @Test
+  @Tag("A6")
+  void deletingAnActivityIsAnnouncedWithTheNameItHad() {
+    activityLogService.recordDeleted(trip, "Colosseum");
+
+    verify(eventPublisher).publishEvent(event(ActivityLogAction.DELETED, List.of()));
   }
 
   // --- reading the log ---

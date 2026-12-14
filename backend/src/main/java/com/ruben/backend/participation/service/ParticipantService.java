@@ -5,6 +5,7 @@ import com.ruben.backend.common.error.BadRequestException;
 import com.ruben.backend.common.error.ConflictException;
 import com.ruben.backend.common.error.ForbiddenException;
 import com.ruben.backend.common.error.ResourceNotFoundException;
+import com.ruben.backend.notification.event.ParticipantLeftEvent;
 import com.ruben.backend.participation.dto.ParticipantDTO;
 import com.ruben.backend.participation.entity.Participation;
 import com.ruben.backend.participation.repository.ParticipationRepository;
@@ -15,6 +16,7 @@ import com.ruben.backend.user.service.AuthService;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,13 +43,17 @@ public class ParticipantService {
   private final TripAccessService tripAccessService;
   private final AuthService authService;
 
+  private final ApplicationEventPublisher eventPublisher;
+
   public ParticipantService(
       ParticipationRepository participationRepository,
       TripAccessService tripAccessService,
-      AuthService authService) {
+      AuthService authService,
+      ApplicationEventPublisher eventPublisher) {
     this.participationRepository = participationRepository;
     this.tripAccessService = tripAccessService;
     this.authService = authService;
+    this.eventPublisher = eventPublisher;
   }
 
   /**
@@ -97,9 +103,13 @@ public class ParticipantService {
         participationRepository
             .findByTripIdAndUserId(tripId, userId)
             .orElseThrow(() -> new ResourceNotFoundException("Participant not found"));
+    String participantName = participation.getUser().getName();
     participationRepository.delete(participation);
     participationRepository.flush();
-    if (current.id().equals(userId)) {
+    boolean left = current.id().equals(userId);
+    eventPublisher.publishEvent(
+        new ParticipantLeftEvent(tripId, participantName, left ? null : current.name()));
+    if (left) {
       log.info("User {} left trip {}", userId, tripId);
     } else {
       log.info("User {} removed user {} from trip {}", current.id(), userId, tripId);

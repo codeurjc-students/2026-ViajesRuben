@@ -11,6 +11,7 @@ import com.ruben.backend.image.dto.ImageResult;
 import com.ruben.backend.image.entity.Image;
 import com.ruben.backend.image.service.ImageService;
 import com.ruben.backend.invitation.service.InvitationService;
+import com.ruben.backend.notification.event.TripDatesChangedEvent;
 import com.ruben.backend.participation.service.ParticipationService;
 import com.ruben.backend.trip.dto.AdminTripDTO;
 import com.ruben.backend.trip.dto.TripDTO;
@@ -25,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -49,6 +51,7 @@ public class TripService {
   private final InvitationService invitationService;
   private final ParticipationService participationService;
   private final ActivityLogService activityLogService;
+  private final ApplicationEventPublisher eventPublisher;
 
   public TripService(
       TripRepository tripRepository,
@@ -59,7 +62,8 @@ public class TripService {
       ActivityService activityService,
       InvitationService invitationService,
       ParticipationService participationService,
-      ActivityLogService activityLogService) {
+      ActivityLogService activityLogService,
+      ApplicationEventPublisher eventPublisher) {
     this.tripRepository = tripRepository;
     this.userRepository = userRepository;
     this.authService = authService;
@@ -69,6 +73,7 @@ public class TripService {
     this.invitationService = invitationService;
     this.participationService = participationService;
     this.activityLogService = activityLogService;
+    this.eventPublisher = eventPublisher;
   }
 
   /**
@@ -132,12 +137,24 @@ public class TripService {
   @Transactional
   public TripDTO update(Long id, TripRequest request) {
     Trip trip = tripAccessService.findForWrite(id);
+    LocalDate oldStart = trip.getStartDate();
+    LocalDate oldEnd = trip.getEndDate();
     trip.setName(request.name().trim());
     trip.setDestination(request.destination().trim());
     trip.setStartDate(request.startDate());
     trip.setEndDate(request.endDate());
     applyOptionalFields(trip, request);
     trip = tripRepository.saveAndFlush(trip);
+    if (!oldStart.equals(trip.getStartDate()) || !oldEnd.equals(trip.getEndDate())) {
+      eventPublisher.publishEvent(
+          new TripDatesChangedEvent(
+              id,
+              authService.getCurrentUser().name(),
+              oldStart,
+              oldEnd,
+              trip.getStartDate(),
+              trip.getEndDate()));
+    }
     log.info("Trip {} updated", trip.getId());
     return TripDTO.from(trip, participationService.countByTrip(id));
   }
