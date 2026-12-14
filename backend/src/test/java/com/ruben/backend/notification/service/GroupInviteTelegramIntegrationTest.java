@@ -229,9 +229,10 @@ class GroupInviteTelegramIntegrationTest {
 
     accept(bob, invite(bob));
 
-    assertThat(bot.waitForMessages(1, ARRIVAL_MILLIS)).isTrue();
-    assertThat(bot.waitForMessages(2, SILENCE_MILLIS)).isFalse();
-    assertThat(bot.sent()).containsExactly(inviteTo(BOB_TELEGRAM, LINK));
+    // The private invite and the notice of the joining to the group (A6); nothing else.
+    assertThat(bot.waitForMessages(2, ARRIVAL_MILLIS)).isTrue();
+    assertThat(bot.waitForMessages(3, SILENCE_MILLIS)).isFalse();
+    assertThat(privateMessages()).containsExactly(inviteTo(BOB_TELEGRAM, LINK));
   }
 
   @Test
@@ -255,7 +256,8 @@ class GroupInviteTelegramIntegrationTest {
           assertSilence();
         });
 
-    assertThat(bot.waitForMessages(1, ARRIVAL_MILLIS)).isTrue();
+    assertThat(bot.waitForMessages(2, ARRIVAL_MILLIS)).isTrue();
+    assertThat(privateMessages()).containsExactly(inviteTo(BOB_TELEGRAM, LINK));
   }
 
   @Test

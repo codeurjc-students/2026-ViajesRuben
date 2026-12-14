@@ -106,8 +106,10 @@ class GroupInviteTelegramApiE2ETest {
   void acceptingSendsTheNewParticipantTheGroupAndTheTrip() throws Exception {
     assertThat(accept("bob@example.com")).isEqualTo(200);
 
-    assertThat(bot.waitForMessages(1, 5000)).isTrue();
+    // Besides the private invite, the group is told that somebody joined (A6).
+    assertThat(bot.waitForMessages(2, 5000)).isTrue();
     assertThat(bot.sent())
+        .filteredOn(message -> message.chatId() > 0)
         .singleElement()
         .satisfies(
             message -> {
