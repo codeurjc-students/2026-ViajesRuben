@@ -1,7 +1,7 @@
 package com.ruben.backend.notification.event;
 
 /**
- * Published when a user joins a trip whose Telegram group already has an invite link, so that they
- * get it once the transaction has committed (A5). It carries ids only.
+ * Published when a user joins a trip. Once the transaction has committed they get the trip's group
+ * invite (A5) and the group is told that they joined (A6).
  */
-public record ParticipantJoinedEvent(Long tripId, Long userId) {}
+public record ParticipantJoinedEvent(Long tripId, Long userId, String userName) {}

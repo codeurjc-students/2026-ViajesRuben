@@ -460,18 +460,18 @@ class InvitationServiceUnitTest {
 
     invitationService.respond(5L, InvitationStatus.ACCEPTED);
 
-    verify(eventPublisher).publishEvent(new ParticipantJoinedEvent(1L, 8L));
+    verify(eventPublisher).publishEvent(new ParticipantJoinedEvent(1L, 8L, carlos.getName()));
   }
 
   @Test
-  @Tag("A5")
-  void acceptingOnATripWithoutAGroupLinkAnnouncesNothing() {
+  @Tag("A6")
+  void acceptingOnATripWithoutAGroupLinkAnnouncesTheNewParticipantToo() {
     carlosInvitationToAccept();
     when(userRepository.getReferenceById(8L)).thenReturn(carlos);
 
     invitationService.respond(5L, InvitationStatus.ACCEPTED);
 
-    verifyNoInteractions(eventPublisher);
+    verify(eventPublisher).publishEvent(new ParticipantJoinedEvent(1L, 8L, carlos.getName()));
   }
 
   @Test

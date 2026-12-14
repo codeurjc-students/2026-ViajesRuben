@@ -115,7 +115,7 @@ class GroupInviteTelegramListenerUnitTest {
     when(tripTelegramService.findGroupInvite(1L)).thenReturn(Optional.empty());
 
     listener.onGroupInviteLinkStored(new GroupInviteLinkStoredEvent(1L));
-    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L));
+    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L, "Bob"));
 
     verifyNoInteractions(participationService, telegramBot);
   }
@@ -125,7 +125,7 @@ class GroupInviteTelegramListenerUnitTest {
     tripHasGroup();
     when(participationService.findTelegramRecipient(1L, 8L)).thenReturn(Optional.of(BOB));
 
-    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L));
+    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L, "Bob"));
 
     verify(telegramBot).sendMessage(800L, composer.compose(1L, INVITE));
     verify(participationService, never()).findTelegramRecipients(anyLong());
@@ -136,7 +136,7 @@ class GroupInviteTelegramListenerUnitTest {
     tripHasGroup();
     when(participationService.findTelegramRecipient(1L, 8L)).thenReturn(Optional.empty());
 
-    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L));
+    listener.onParticipantJoined(new ParticipantJoinedEvent(1L, 8L, "Bob"));
 
     verify(telegramBot, never()).sendMessage(anyLong(), anyString());
   }

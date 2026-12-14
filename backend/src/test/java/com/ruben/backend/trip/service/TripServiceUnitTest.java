@@ -23,6 +23,7 @@ import com.ruben.backend.image.dto.ImageResult;
 import com.ruben.backend.image.entity.Image;
 import com.ruben.backend.image.service.ImageService;
 import com.ruben.backend.invitation.service.InvitationService;
+import com.ruben.backend.notification.event.TripDatesChangedEvent;
 import com.ruben.backend.participation.service.ParticipationService;
 import com.ruben.backend.trip.dto.AdminTripDTO;
 import com.ruben.backend.trip.dto.TripDTO;
@@ -51,6 +52,7 @@ import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -82,6 +84,7 @@ class TripServiceUnitTest {
   @Mock private InvitationService invitationService;
   @Mock private ParticipationService participationService;
   @Mock private ActivityLogService activityLogService;
+  @Mock private ApplicationEventPublisher eventPublisher;
 
   private TripService tripService;
   private User ana;
@@ -99,7 +102,8 @@ class TripServiceUnitTest {
             activityService,
             invitationService,
             participationService,
-            activityLogService);
+            activityLogService,
+            eventPublisher);
     ana = UserTestData.user(7L, "ana@example.com", Role.USER, UserStatus.ACTIVE);
     bob = UserTestData.user(8L, "bob@example.com", Role.USER, UserStatus.ACTIVE);
   }
@@ -305,6 +309,49 @@ class TripServiceUnitTest {
     verifyNoInteractions(tripRepository);
   }
 
+  // --- date changes (A6) ---
+
+  private void updateDates(LocalDate start, LocalDate end) {
+    Trip trip = tripOf(ana, 5L);
+    when(tripRepository.saveAndFlush(trip)).thenReturn(trip);
+    tripService.update(5L, new TripRequest("New name", "Porto", start, end, null, null));
+  }
+
+  private TripDatesChangedEvent datesChanged(LocalDate newStart, LocalDate newEnd) {
+    return new TripDatesChangedEvent(
+        5L, ana.getName(), LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 17), newStart, newEnd);
+  }
+
+  @Test
+  @Tag("A6")
+  void changingTheStartDateAnnouncesTheOldAndNewDates() {
+    anaIsLoggedIn();
+
+    updateDates(LocalDate.of(2027, 7, 9), LocalDate.of(2027, 7, 17));
+
+    verify(eventPublisher)
+        .publishEvent(datesChanged(LocalDate.of(2027, 7, 9), LocalDate.of(2027, 7, 17)));
+  }
+
+  @Test
+  @Tag("A6")
+  void changingTheEndDateAnnouncesTheOldAndNewDates() {
+    anaIsLoggedIn();
+
+    updateDates(LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 20));
+
+    verify(eventPublisher)
+        .publishEvent(datesChanged(LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 20)));
+  }
+
+  @Test
+  @Tag("A6")
+  void changingOnlyOtherFieldsAnnouncesNothing() {
+    updateDates(LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 17));
+
+    verifyNoInteractions(eventPublisher);
+  }
+
   // --- create ---
 
   @Test
@@ -361,6 +408,7 @@ class TripServiceUnitTest {
 
   @Test
   void updateReplacesEveryEditableFieldAndKeepsTheCover() {
+    anaIsLoggedIn();
     Trip trip = tripOf(ana, 1L);
     Image cover = image();
     trip.setCoverImage(cover);
@@ -382,6 +430,7 @@ class TripServiceUnitTest {
 
   @Test
   void updateWithNewDatesIsNeverRefusedBecauseOfActivities() {
+    anaIsLoggedIn();
     Trip trip = tripOf(ana, 1L);
     when(tripRepository.saveAndFlush(trip)).thenReturn(trip);
 
