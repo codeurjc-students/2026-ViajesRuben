@@ -586,3 +586,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
 - **Context Files:** Some Claude Code configuration and a plan for A5.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, committed each stage after reviewing it, and tried the message with a real Telegram bot. Every part of the code and tests was reviewed and understood by the student.
+
+#### Record 5.7 — Notify trip changes in the Telegram group (A6)
+
+- **Date:** 14/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help implement A6, telling the trip's Telegram group when the dates, the itinerary or the participants change, with its tests and documentation.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.346; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows; effort medium; modes plan → auto
+- **How it was used:**
+  - Used as a support agent to draft the plan, and to write parts of the code (the events and where they are published, the listener, the message texts, the group chat lookup), the unit, integration and REST API tests, the guides and the changelog entry.
+  - The student set the scope, the rules and the three stages in the request, asked for the guide to note Telegram's limit of messages per group, and edited and wrote by hand parts of the code, the tests and the documentation while reviewing each stage.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
+- **Context Files:** Some Claude Code configuration and a plan for A6.
+- **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, committed each stage after reviewing it, and tried the messages with a real Telegram bot. Every part of the code and tests was reviewed and understood by the student.
