@@ -4,7 +4,7 @@ name: tripmate-dev
 
 services:
   db:
-    image: mysql:9
+    image: mysql:26.10.0.1
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-tripmate}
@@ -67,7 +67,7 @@ services:
     # Test inbox: it catches every email the application sends, so none reaches a real person.
     # Web inbox at http://localhost:8025; its SMTP port (1025) is only reachable by `app`. The inbox is published
     # on this machine only (127.0.0.1): the emails hold the links of the invitations, so nobody else may read them.
-    image: axllent/mailpit:v1.33.1
+    image: axllent/mailpit:v1.35.1
     ports:
       - "127.0.0.1:8025:8025"
 

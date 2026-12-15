@@ -62,9 +62,8 @@ public class DatabaseCleaner {
     activityLogEntryRepository.deleteAll();
     activityRepository.deleteAll();
     // A copy points at its original (I9): unlink them all before deleting any trip.
-    transactions.executeWithoutResult(
-        status ->
-            entityManager.createQuery("update Trip t set t.copiedFrom = null").executeUpdate());
+    transactions.executeWithoutResult(status ->
+        entityManager.createQuery("update Trip t set t.copiedFrom = null").executeUpdate());
     tripRepository.deleteAll();
     aiRequestRepository.deleteAll();
     userRepository.deleteAll();

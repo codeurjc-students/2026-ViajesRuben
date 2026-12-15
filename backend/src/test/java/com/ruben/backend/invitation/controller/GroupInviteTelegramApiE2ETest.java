@@ -111,12 +111,11 @@ class GroupInviteTelegramApiE2ETest {
     assertThat(bot.sent())
         .filteredOn(message -> message.chatId() > 0)
         .singleElement()
-        .satisfies(
-            message -> {
-              assertThat(message.chatId()).isEqualTo(BOB_TELEGRAM);
-              assertThat(message.text())
-                  .contains("«Rome»", LINK, "https://tripmate.test/trips/" + trip.getId());
-            });
+        .satisfies(message -> {
+          assertThat(message.chatId()).isEqualTo(BOB_TELEGRAM);
+          assertThat(message.text())
+              .contains("«Rome»", LINK, "https://tripmate.test/trips/" + trip.getId());
+        });
   }
 
   @Test

@@ -179,12 +179,11 @@ class ProposalApiE2ETest {
 
     assertThat(aiRequestRepository.findAll())
         .hasSize(2)
-        .allSatisfy(
-            request -> {
-              assertThat(request.getType().name()).isEqualTo("GENERATE");
-              assertThat(request.getModel()).isEqualTo("fake");
-              assertThat(request.getResult().name()).isEqualTo("SUCCESS");
-            });
+        .allSatisfy(request -> {
+          assertThat(request.getType().name()).isEqualTo("GENERATE");
+          assertThat(request.getModel()).isEqualTo("fake");
+          assertThat(request.getResult().name()).isEqualTo("SUCCESS");
+        });
   }
 
   @Test

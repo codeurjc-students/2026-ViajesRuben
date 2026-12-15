@@ -89,12 +89,11 @@ class DataLoaderIntegrationTest {
 
     assertThat(examples.getTotalElements()).isEqualTo(3);
     assertThat(examples.getContent())
-        .allSatisfy(
-            trip -> {
-              assertThat(trip.getCreator().getId()).isEqualTo(admin.getId());
-              assertThat(trip.getCoverImage()).isNotNull();
-              assertThat(trip.getBudget()).isNotNull();
-            });
+        .allSatisfy(trip -> {
+          assertThat(trip.getCreator().getId()).isEqualTo(admin.getId());
+          assertThat(trip.getCoverImage()).isNotNull();
+          assertThat(trip.getBudget()).isNotNull();
+        });
     assertThat(
             tripRepository.findAll().stream()
                 .filter(trip -> !trip.getCreator().getId().equals(admin.getId()))

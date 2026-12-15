@@ -130,24 +130,22 @@ class DataLoaderUnitTest {
         .extracting(User::getEmail)
         .containsExactly("ana@tripmate.com", "carlos@tripmate.com", "laura@tripmate.com");
     assertThat(savedUser.getAllValues())
-        .allSatisfy(
-            user -> {
-              assertThat(user.getRole()).isEqualTo(Role.USER);
-              assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
-              assertThat(user.getPassword()).isEqualTo("encoded-password");
-            });
+        .allSatisfy(user -> {
+          assertThat(user.getRole()).isEqualTo(Role.USER);
+          assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
+          assertThat(user.getPassword()).isEqualTo("encoded-password");
+        });
   }
 
   @Test
   void assignsEverySampleTripToItsUser() {
     when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
     when(userRepository.save(savedUser.capture()))
-        .thenAnswer(
-            invocation -> {
-              User user = invocation.getArgument(0);
-              long id = user.getEmail().startsWith("ana") ? 1L : 2L;
-              return withId(user, id);
-            });
+        .thenAnswer(invocation -> {
+          User user = invocation.getArgument(0);
+          long id = user.getEmail().startsWith("ana") ? 1L : 2L;
+          return withId(user, id);
+        });
     when(tripRepository.findByCreatorIdAndNameIn(anyLong(), anyCollection())).thenReturn(List.of());
 
     dataLoader.run();
@@ -195,26 +193,22 @@ class DataLoaderUnitTest {
   @Test
   void aSecondRunWithEverythingLoadedAddsNothing() {
     when(userRepository.findByEmail(anyString()))
-        .thenAnswer(
-            invocation ->
-                Optional.of(
-                    UserTestData.user(
-                        1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
+        .thenAnswer(invocation ->
+            Optional.of(
+                UserTestData.user(1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
     when(tripRepository.findByCreatorIdAndNameIn(eq(1L), anyCollection()))
-        .thenAnswer(
-            invocation -> {
-              Iterable<String> names = invocation.getArgument(1);
-              User creator = UserTestData.user(1L, "x@example.com", Role.USER, UserStatus.ACTIVE);
-              List<Trip> existing = new java.util.ArrayList<>();
-              for (String name : names) {
-                Trip trip =
-                    new Trip(
-                        creator, name, "City", LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 2));
-                trip.setCoverImage(new Image(new byte[] {1}, "image/png"));
-                existing.add(trip);
-              }
-              return existing;
-            });
+        .thenAnswer(invocation -> {
+          Iterable<String> names = invocation.getArgument(1);
+          User creator = UserTestData.user(1L, "x@example.com", Role.USER, UserStatus.ACTIVE);
+          List<Trip> existing = new java.util.ArrayList<>();
+          for (String name : names) {
+            Trip trip =
+                new Trip(creator, name, "City", LocalDate.of(2027, 1, 1), LocalDate.of(2027, 1, 2));
+            trip.setCoverImage(new Image(new byte[] {1}, "image/png"));
+            existing.add(trip);
+          }
+          return existing;
+        });
 
     when(activityRepository.existsByTripId(any())).thenReturn(true);
 
@@ -250,22 +244,19 @@ class DataLoaderUnitTest {
   /** Every sample user already exists (id 1) and has none of its trips yet; saving gives ids. */
   private void emptyDatabaseWithSampleUsers() {
     when(userRepository.findByEmail(anyString()))
-        .thenAnswer(
-            invocation ->
-                Optional.of(
-                    UserTestData.user(
-                        1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
+        .thenAnswer(invocation ->
+            Optional.of(
+                UserTestData.user(1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
     when(tripRepository.findByCreatorIdAndNameIn(anyLong(), anyCollection())).thenReturn(List.of());
     when(tripRepository.saveAll(org.mockito.ArgumentMatchers.<Iterable<Trip>>any()))
-        .thenAnswer(
-            invocation -> {
-              List<Trip> trips = tripsOf(invocation.getArgument(0));
-              long id = 100;
-              for (Trip trip : trips) {
-                ReflectionTestUtils.setField(trip, "id", id++);
-              }
-              return trips;
-            });
+        .thenAnswer(invocation -> {
+          List<Trip> trips = tripsOf(invocation.getArgument(0));
+          long id = 100;
+          for (Trip trip : trips) {
+            ReflectionTestUtils.setField(trip, "id", id++);
+          }
+          return trips;
+        });
     lenient()
         .when(imageRepository.save(any(Image.class)))
         .thenAnswer(invocation -> invocation.getArgument(0));
@@ -284,13 +275,12 @@ class DataLoaderUnitTest {
     saved.getAllValues().forEach(batch -> batch.forEach(all::add));
     assertThat(all).hasSize(58);
     assertThat(all)
-        .allSatisfy(
-            activity -> {
-              assertThat(activity.getDate())
-                  .isBetween(activity.getTrip().getStartDate(), activity.getTrip().getEndDate());
-              assertThat(activity.getAuthor()).isSameAs(activity.getTrip().getCreator());
-              assertThat(activity.getName()).isNotBlank();
-            });
+        .allSatisfy(activity -> {
+          assertThat(activity.getDate())
+              .isBetween(activity.getTrip().getStartDate(), activity.getTrip().getEndDate());
+          assertThat(activity.getAuthor()).isSameAs(activity.getTrip().getCreator());
+          assertThat(activity.getName()).isNotBlank();
+        });
     assertThat(all).filteredOn(a -> a.getTrip().getName().equals("Lisbon getaway")).hasSize(7);
     assertThat(all).filteredOn(a -> a.getTrip().getName().equals("Weekend in Porto")).hasSize(4);
     assertThat(all)
@@ -310,12 +300,11 @@ class DataLoaderUnitTest {
     ArgumentCaptor<Image> images = ArgumentCaptor.forClass(Image.class);
     verify(imageRepository, times(7)).save(images.capture());
     assertThat(images.getAllValues())
-        .allSatisfy(
-            image -> {
-              assertThat(image.getContentType()).isEqualTo("image/png");
-              assertThat(image.getData())
-                  .startsWith((byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47);
-            });
+        .allSatisfy(image -> {
+          assertThat(image.getContentType()).isEqualTo("image/png");
+          assertThat(image.getData())
+              .startsWith((byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47);
+        });
   }
 
   @Test
@@ -333,11 +322,10 @@ class DataLoaderUnitTest {
         .extracting(Trip::getName)
         .containsExactly("Roma en cinco días", "Escapada a las Maldivas", "Lo mejor de Tokio");
     assertThat(examples)
-        .allSatisfy(
-            trip -> {
-              assertThat(trip.getBudget()).isNotNull();
-              assertThat(trip.getDescription()).isNotBlank();
-            });
+        .allSatisfy(trip -> {
+          assertThat(trip.getBudget()).isNotNull();
+          assertThat(trip.getDescription()).isNotBlank();
+        });
     ArgumentCaptor<Trip> withCover = ArgumentCaptor.forClass(Trip.class);
     verify(tripRepository, times(3)).save(withCover.capture());
     assertThat(withCover.getAllValues())
@@ -385,17 +373,14 @@ class DataLoaderUnitTest {
             LocalDate.of(2027, 5, 10),
             LocalDate.of(2027, 5, 14));
     when(userRepository.findByEmail(anyString()))
-        .thenAnswer(
-            invocation ->
-                Optional.of(
-                    UserTestData.user(
-                        1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
+        .thenAnswer(invocation ->
+            Optional.of(
+                UserTestData.user(1L, invocation.getArgument(0), Role.USER, UserStatus.ACTIVE)));
     when(tripRepository.findByCreatorIdAndNameIn(anyLong(), anyCollection()))
-        .thenAnswer(
-            invocation -> {
-              java.util.Collection<String> names = invocation.getArgument(1);
-              return names.contains(rome.getName()) ? List.of(rome) : List.of();
-            });
+        .thenAnswer(invocation -> {
+          java.util.Collection<String> names = invocation.getArgument(1);
+          return names.contains(rome.getName()) ? List.of(rome) : List.of();
+        });
 
     dataLoader.run();
 
@@ -415,10 +400,9 @@ class DataLoaderUnitTest {
         DataLoader.SAMPLE_EXAMPLES.stream().map(DataLoader.SampleTrip::name).toList();
     long authorsOfPublished =
         DataLoader.SAMPLE_USERS.stream()
-            .filter(
-                user ->
-                    user.trips().stream()
-                        .anyMatch(trip -> DataLoader.PUBLISHED_SAMPLES.contains(trip.name())))
+            .filter(user ->
+                user.trips().stream()
+                    .anyMatch(trip -> DataLoader.PUBLISHED_SAMPLES.contains(trip.name())))
             .count();
 
     assertThat(DataLoader.PUBLISHED_SAMPLES).containsAll(adminTrips).hasSize(5);
@@ -443,15 +427,14 @@ class DataLoaderUnitTest {
   void everyExampleTripHasItsPhotoAndActivitiesOnEveryDay() {
     assertThat(DataLoader.SAMPLE_EXAMPLES)
         .hasSize(3)
-        .allSatisfy(
-            trip -> {
-              int days = (int) (trip.endDate().toEpochDay() - trip.startDate().toEpochDay()) + 1;
-              assertThat(Path.of("src/main/resources/sample_images", trip.cover())).exists();
-              assertThat(trip.budget()).isNotNull();
-              assertThat(DataLoader.SAMPLE_ACTIVITIES.get(trip.name()))
-                  .extracting(DataLoader.SampleActivity::day)
-                  .containsAll(java.util.stream.IntStream.range(0, days).boxed().toList());
-            });
+        .allSatisfy(trip -> {
+          int days = (int) (trip.endDate().toEpochDay() - trip.startDate().toEpochDay()) + 1;
+          assertThat(Path.of("src/main/resources/sample_images", trip.cover())).exists();
+          assertThat(trip.budget()).isNotNull();
+          assertThat(DataLoader.SAMPLE_ACTIVITIES.get(trip.name()))
+              .extracting(DataLoader.SampleActivity::day)
+              .containsAll(java.util.stream.IntStream.range(0, days).boxed().toList());
+        });
   }
 
   @Test
@@ -462,20 +445,18 @@ class DataLoaderUnitTest {
                 DataLoader.SAMPLE_EXAMPLES.stream())
             .toList();
 
-    DataLoader.SAMPLE_ACTIVITIES.forEach(
-        (tripName, activities) -> {
-          DataLoader.SampleTrip trip =
-              trips.stream().filter(t -> t.name().equals(tripName)).findFirst().orElseThrow();
-          long days = trip.endDate().toEpochDay() - trip.startDate().toEpochDay();
-          assertThat(activities)
-              .allSatisfy(
-                  activity -> {
-                    assertThat(activity.day()).isBetween(0, (int) days);
-                    if (activity.end() != null) {
-                      assertThat(activity.end()).isAfter(activity.start());
-                    }
-                  });
-        });
+    DataLoader.SAMPLE_ACTIVITIES.forEach((tripName, activities) -> {
+      DataLoader.SampleTrip trip =
+          trips.stream().filter(t -> t.name().equals(tripName)).findFirst().orElseThrow();
+      long days = trip.endDate().toEpochDay() - trip.startDate().toEpochDay();
+      assertThat(activities)
+          .allSatisfy(activity -> {
+            assertThat(activity.day()).isBetween(0, (int) days);
+            if (activity.end() != null) {
+              assertThat(activity.end()).isAfter(activity.start());
+            }
+          });
+    });
   }
 
   @Test

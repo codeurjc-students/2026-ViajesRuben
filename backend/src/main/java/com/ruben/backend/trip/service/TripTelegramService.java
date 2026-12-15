@@ -179,15 +179,14 @@ public class TripTelegramService {
   public void storeInviteLink(long chatId, String inviteLink, boolean notifyParticipants) {
     tripRepository
         .findByTelegramGroupId(chatId)
-        .ifPresent(
-            trip -> {
-              trip.setTelegramInviteLink(inviteLink);
-              tripRepository.save(trip);
-              log.info("Trip {}: invite link of its Telegram group stored", trip.getId());
-              if (notifyParticipants) {
-                eventPublisher.publishEvent(new GroupInviteLinkStoredEvent(trip.getId()));
-              }
-            });
+        .ifPresent(trip -> {
+          trip.setTelegramInviteLink(inviteLink);
+          tripRepository.save(trip);
+          log.info("Trip {}: invite link of its Telegram group stored", trip.getId());
+          if (notifyParticipants) {
+            eventPublisher.publishEvent(new GroupInviteLinkStoredEvent(trip.getId()));
+          }
+        });
   }
 
   /**
@@ -198,13 +197,12 @@ public class TripTelegramService {
   public void migrateGroup(long oldChatId, long newChatId) {
     tripRepository
         .findByTelegramGroupId(oldChatId)
-        .ifPresent(
-            trip -> {
-              trip.setTelegramGroupId(newChatId);
-              trip.setTelegramInviteLink(null);
-              tripRepository.save(trip);
-              log.info("Trip {}: its Telegram group became a supergroup", trip.getId());
-            });
+        .ifPresent(trip -> {
+          trip.setTelegramGroupId(newChatId);
+          trip.setTelegramInviteLink(null);
+          tripRepository.save(trip);
+          log.info("Trip {}: its Telegram group became a supergroup", trip.getId());
+        });
   }
 
   /** The bot left the group: the trip has none now. Does nothing if no trip has that group. */
@@ -212,13 +210,12 @@ public class TripTelegramService {
   public void unlinkGroup(long chatId) {
     tripRepository
         .findByTelegramGroupId(chatId)
-        .ifPresent(
-            trip -> {
-              trip.setTelegramGroupId(null);
-              trip.setTelegramInviteLink(null);
-              tripRepository.save(trip);
-              log.info("Trip {} unlinked from its Telegram group", trip.getId());
-            });
+        .ifPresent(trip -> {
+          trip.setTelegramGroupId(null);
+          trip.setTelegramInviteLink(null);
+          tripRepository.save(trip);
+          log.info("Trip {} unlinked from its Telegram group", trip.getId());
+        });
   }
 
   private boolean isExpired(Trip trip) {

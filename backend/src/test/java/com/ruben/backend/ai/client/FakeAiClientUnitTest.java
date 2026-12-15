@@ -45,14 +45,13 @@ class FakeAiClientUnitTest {
     JsonNode changes = jsonMapper.readTree(reorganize(prompt)).get("changes");
 
     assertThat(changes)
-        .extracting(
-            change ->
-                "%d d%d %s-%s"
-                    .formatted(
-                        change.get("activityId").intValue(),
-                        change.get("day").intValue(),
-                        change.get("startTime").stringValue(),
-                        change.get("endTime").stringValue()))
+        .extracting(change ->
+            "%d d%d %s-%s"
+                .formatted(
+                    change.get("activityId").intValue(),
+                    change.get("day").intValue(),
+                    change.get("startTime").stringValue(),
+                    change.get("endTime").stringValue()))
         .containsExactly("1 d3 08:00-10:00", "2 d3 10:00-10:30", "3 d3 10:30-11:30");
     assertThat(reorganize(prompt)).isEqualTo(reorganize(prompt));
   }

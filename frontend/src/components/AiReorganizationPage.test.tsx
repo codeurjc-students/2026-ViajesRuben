@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { renderRoutes } from '../renderHelpers';
 import { applyReorganization, proposeReorganization } from '../services/aiReorganizationService';
@@ -150,8 +150,8 @@ describe('A2 AiReorganizationPage', () => {
     );
     expect(applyReorganization).toHaveBeenCalledExactlyOnceWith(3, [CHANGE]);
     expect(screen.queryByRole('button', { name: 'Aceptar' })).not.toBeInTheDocument();
-    // The conflicts are read again.
-    expect(getConflicts).toHaveBeenCalledTimes(2);
+    // The conflicts are read again, from an effect that may run after the message is shown.
+    await waitFor(() => expect(getConflicts).toHaveBeenCalledTimes(2));
   });
 
   test('disables both buttons while applying', async () => {

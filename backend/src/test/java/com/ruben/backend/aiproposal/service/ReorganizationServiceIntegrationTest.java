@@ -156,11 +156,9 @@ class ReorganizationServiceIntegrationTest {
         activityService.create(
             other.id(), new ActivityRequest("Louvre", START, null, null, null, null, null, null));
 
-    assertThatThrownBy(
-            () ->
-                activityService.reschedule(
-                    trip.id(),
-                    List.of(moveTo(museum, END, "08:00"), moveTo(foreign, END, "09:00"))))
+    assertThatThrownBy(() ->
+            activityService.reschedule(
+                trip.id(), List.of(moveTo(museum, END, "08:00"), moveTo(foreign, END, "09:00"))))
         .isInstanceOf(ResourceNotFoundException.class);
 
     assertThat(startOf(museum)).isEqualTo(LocalTime.of(10, 0));
@@ -172,11 +170,10 @@ class ReorganizationServiceIntegrationTest {
     ActivityDTO museum = add("Museum", "10:00", "12:00");
     ActivityDTO lunch = add("Lunch", "11:00", "13:00");
 
-    assertThatThrownBy(
-            () ->
-                activityService.reschedule(
-                    trip.id(),
-                    List.of(moveTo(museum, END, "08:00"), moveTo(lunch, END.plusDays(1), "09:00"))))
+    assertThatThrownBy(() ->
+            activityService.reschedule(
+                trip.id(),
+                List.of(moveTo(museum, END, "08:00"), moveTo(lunch, END.plusDays(1), "09:00"))))
         .isInstanceOf(BadRequestException.class);
 
     assertThat(startOf(museum)).isEqualTo(LocalTime.of(10, 0));

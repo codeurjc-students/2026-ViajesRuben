@@ -370,10 +370,9 @@ class TelegramBotApiClientUnitTest {
 
     assertThat(appender.list).isNotEmpty();
     assertThat(appender.list)
-        .allSatisfy(
-            event -> {
-              assertThat(event.getFormattedMessage()).doesNotContain("test-token");
-              assertThat(event.getThrowableProxy()).isNull();
-            });
+        .allSatisfy(event -> {
+          assertThat(event.getFormattedMessage()).doesNotContain("test-token");
+          assertThat(event.getThrowableProxy()).isNull();
+        });
   }
 }

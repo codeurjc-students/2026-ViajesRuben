@@ -108,18 +108,17 @@ class ConflictServiceIntegrationTest {
 
     assertThat(conflicts().overlaps())
         .singleElement()
-        .satisfies(
-            overlap -> {
-              assertThat(overlap.date()).isEqualTo(START);
-              assertThat(overlap.firstId()).isEqualTo(tour.id());
-              assertThat(overlap.firstName()).isEqualTo("Tour");
-              assertThat(overlap.firstStart()).isEqualTo(at(10, 0));
-              assertThat(overlap.firstEnd()).isEqualTo(at(12, 0));
-              assertThat(overlap.secondId()).isEqualTo(lunch.id());
-              assertThat(overlap.secondName()).isEqualTo("Lunch");
-              assertThat(overlap.secondStart()).isEqualTo(at(11, 0));
-              assertThat(overlap.secondEnd()).isEqualTo(at(13, 0));
-            });
+        .satisfies(overlap -> {
+          assertThat(overlap.date()).isEqualTo(START);
+          assertThat(overlap.firstId()).isEqualTo(tour.id());
+          assertThat(overlap.firstName()).isEqualTo("Tour");
+          assertThat(overlap.firstStart()).isEqualTo(at(10, 0));
+          assertThat(overlap.firstEnd()).isEqualTo(at(12, 0));
+          assertThat(overlap.secondId()).isEqualTo(lunch.id());
+          assertThat(overlap.secondName()).isEqualTo("Lunch");
+          assertThat(overlap.secondStart()).isEqualTo(at(11, 0));
+          assertThat(overlap.secondEnd()).isEqualTo(at(13, 0));
+        });
   }
 
   @Test
@@ -214,11 +213,10 @@ class ConflictServiceIntegrationTest {
     activity("Dinner", 1, null, null, "40.51");
 
     assertThat(conflicts().budget())
-        .satisfies(
-            budget -> {
-              assertThat(budget.totalCost()).isEqualByComparingTo("101.01");
-              assertThat(budget.budget()).isEqualByComparingTo("100.00");
-            });
+        .satisfies(budget -> {
+          assertThat(budget.totalCost()).isEqualByComparingTo("101.01");
+          assertThat(budget.budget()).isEqualByComparingTo("100.00");
+        });
   }
 
   @Test

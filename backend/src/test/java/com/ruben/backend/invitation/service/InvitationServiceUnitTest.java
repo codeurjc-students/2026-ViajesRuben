@@ -89,12 +89,11 @@ class InvitationServiceUnitTest {
 
   private void saveAssignsId(long id) {
     when(invitationRepository.saveAndFlush(any(Invitation.class)))
-        .thenAnswer(
-            call -> {
-              Invitation saved = call.getArgument(0);
-              ReflectionTestUtils.setField(saved, "id", id);
-              return saved;
-            });
+        .thenAnswer(call -> {
+          Invitation saved = call.getArgument(0);
+          ReflectionTestUtils.setField(saved, "id", id);
+          return saved;
+        });
     when(userRepository.getReferenceById(7L)).thenReturn(ana);
   }
 

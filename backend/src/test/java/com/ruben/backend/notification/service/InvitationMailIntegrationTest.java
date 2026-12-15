@@ -157,9 +157,8 @@ class InvitationMailIntegrationTest {
     }
     assertThat(invitationRepository.findAll())
         .hasSize(2)
-        .allSatisfy(
-            invitation ->
-                assertThat(bodies.toString()).contains("/invitations/" + invitation.getToken()));
+        .allSatisfy(invitation ->
+            assertThat(bodies.toString()).contains("/invitations/" + invitation.getToken()));
   }
 
   @Test
@@ -179,11 +178,10 @@ class InvitationMailIntegrationTest {
 
   @Test
   void noEmailIsSentWhenTheTransactionRollsBack() {
-    transactions.executeWithoutResult(
-        status -> {
-          invite("friend@example.com");
-          status.setRollbackOnly();
-        });
+    transactions.executeWithoutResult(status -> {
+      invite("friend@example.com");
+      status.setRollbackOnly();
+    });
 
     assertThat(invitationRepository.count()).isZero();
     assertThat(emailArrives()).isFalse();

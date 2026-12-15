@@ -71,10 +71,9 @@ class AiServiceUnitTest {
             AiRequestType.REORGANIZE, "You reorganize trips", "Move the museum", false))
         .thenThrow(failure);
 
-    assertThatThrownBy(
-            () ->
-                service.generate(
-                    7L, AiRequestType.REORGANIZE, "You reorganize trips", "Move the museum", false))
+    assertThatThrownBy(() ->
+            service.generate(
+                7L, AiRequestType.REORGANIZE, "You reorganize trips", "Move the museum", false))
         .isSameAs(failure);
 
     AiRequest saved = savedRequest();

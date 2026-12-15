@@ -93,11 +93,10 @@ class ActivitySpendingUnitTest {
 
     assertThat(days).hasSize(4);
     assertThat(days)
-        .allSatisfy(
-            d -> {
-              assertThat(d.total()).isEqualByComparingTo("0");
-              assertThat(d.cumulative()).isEqualByComparingTo("0");
-            });
+        .allSatisfy(d -> {
+          assertThat(d.total()).isEqualByComparingTo("0");
+          assertThat(d.cumulative()).isEqualByComparingTo("0");
+        });
   }
 
   @Test

@@ -275,12 +275,11 @@ class ActivityServiceIntegrationTest {
     assertThat(tripService.update(trip.id(), shorter).startDate()).isEqualTo(START.plusDays(2));
     assertThat(activityRepository.findById(created.id())).isPresent();
 
-    assertThatThrownBy(
-            () ->
-                activityService.update(
-                    trip.id(),
-                    created.id(),
-                    new ActivityRequest("Second day", START, null, null, null, null, null, null)))
+    assertThatThrownBy(() ->
+            activityService.update(
+                trip.id(),
+                created.id(),
+                new ActivityRequest("Second day", START, null, null, null, null, null, null)))
         .isInstanceOf(BadRequestException.class);
     activityService.update(
         trip.id(),

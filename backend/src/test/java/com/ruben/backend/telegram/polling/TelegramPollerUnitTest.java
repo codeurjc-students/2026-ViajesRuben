@@ -95,11 +95,10 @@ class TelegramPollerUnitTest {
   @Test
   void checksTheTokenRemovesTheWebhookAndLogsTheUsername() {
     when(client.getUpdates(anyLong(), anyInt()))
-        .thenAnswer(
-            invocation -> {
-              poller.stop();
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          poller.stop();
+          return List.of();
+        });
 
     poller.run();
 
@@ -114,11 +113,10 @@ class TelegramPollerUnitTest {
   void theOffsetMovesPastEachUpdateSoNoneIsHandledTwice() {
     when(client.getUpdates(0, 30)).thenReturn(List.of(update(5), update(6)));
     when(client.getUpdates(7, 30))
-        .thenAnswer(
-            invocation -> {
-              poller.stop();
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          poller.stop();
+          return List.of();
+        });
 
     poller.run();
 
@@ -134,11 +132,10 @@ class TelegramPollerUnitTest {
     poller = newPoller("tripmate_bot", failing, handler);
     when(client.getUpdates(0, 30)).thenReturn(List.of(update(5), update(6)));
     when(client.getUpdates(7, 30))
-        .thenAnswer(
-            invocation -> {
-              poller.stop();
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          poller.stop();
+          return List.of();
+        });
 
     poller.run();
 
@@ -148,12 +145,11 @@ class TelegramPollerUnitTest {
     verify(handler).handle(update(6));
     verify(client).getUpdates(7, 30);
     assertThat(logs())
-        .anySatisfy(
-            message ->
-                assertThat(message)
-                    .contains("Telegram update 5 failed")
-                    .contains("IllegalStateException")
-                    .doesNotContain("text of a user"));
+        .anySatisfy(message ->
+            assertThat(message)
+                .contains("Telegram update 5 failed")
+                .contains("IllegalStateException")
+                .doesNotContain("text of a user"));
   }
 
   @Test
@@ -191,12 +187,11 @@ class TelegramPollerUnitTest {
 
     assertThat(sleeps).hasSize(1);
     assertThat(logs())
-        .anySatisfy(
-            message ->
-                assertThat(message)
-                    .contains("another instance is polling with the same token")
-                    .contains("only one running instance per token")
-                    .contains("retrying in 1 s"));
+        .anySatisfy(message ->
+            assertThat(message)
+                .contains("another instance is polling with the same token")
+                .contains("only one running instance per token")
+                .contains("retrying in 1 s"));
     assertThat(appender.list)
         .filteredOn(event -> event.getFormattedMessage().contains("another instance"))
         .allSatisfy(event -> assertThat(event.getLevel().toString()).isEqualTo("WARN"));
@@ -232,11 +227,10 @@ class TelegramPollerUnitTest {
         .thenThrow(new TelegramApiException("getMe", 0, "ResourceAccessException"))
         .thenReturn(BOT);
     when(client.getUpdates(anyLong(), anyInt()))
-        .thenAnswer(
-            invocation -> {
-              poller.stop();
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          poller.stop();
+          return List.of();
+        });
 
     poller.run();
 
@@ -256,11 +250,10 @@ class TelegramPollerUnitTest {
   void warnsWhenTheConfiguredUsernameDiffersFromTheOneOfTelegram(String configured, boolean warns) {
     poller = newPoller(configured, handler);
     when(client.getUpdates(anyLong(), anyInt()))
-        .thenAnswer(
-            invocation -> {
-              poller.stop();
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          poller.stop();
+          return List.of();
+        });
 
     poller.run();
 
@@ -272,9 +265,8 @@ class TelegramPollerUnitTest {
     if (warns) {
       assertThat(warnings)
           .singleElement()
-          .satisfies(
-              message ->
-                  assertThat(message).contains("\"other_bot\"").contains("\"tripmate_bot\""));
+          .satisfies(message ->
+              assertThat(message).contains("\"other_bot\"").contains("\"tripmate_bot\""));
     } else {
       assertThat(warnings).isEmpty();
     }
@@ -284,16 +276,15 @@ class TelegramPollerUnitTest {
   void theThreadStartsWithStartAndEndsWithStop() throws InterruptedException {
     CountDownLatch polling = new CountDownLatch(1);
     when(client.getUpdates(anyLong(), anyInt()))
-        .thenAnswer(
-            invocation -> {
-              polling.countDown();
-              try {
-                new CountDownLatch(1).await();
-              } catch (InterruptedException e) {
-                throw new TelegramApiException("getUpdates", 0, "interrupted");
-              }
-              return List.of();
-            });
+        .thenAnswer(invocation -> {
+          polling.countDown();
+          try {
+            new CountDownLatch(1).await();
+          } catch (InterruptedException e) {
+            throw new TelegramApiException("getUpdates", 0, "interrupted");
+          }
+          return List.of();
+        });
 
     poller.start();
     assertThat(polling.await(5, TimeUnit.SECONDS)).isTrue();

@@ -2,7 +2,7 @@
 #   docker build -f docker/Dockerfile -t rubenruiz7/tripmate:dev .
 
 # Stage 1: build the React application.
-FROM node:24-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -10,7 +10,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # Stage 2: package the Spring Boot jar with the frontend build as static resources.
-FROM maven:3.9-eclipse-temurin-21 AS backend
+FROM maven:3.10-eclipse-temurin-21 AS backend
 WORKDIR /backend
 COPY backend/pom.xml ./
 RUN mvn -B -q dependency:go-offline

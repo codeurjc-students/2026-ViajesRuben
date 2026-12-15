@@ -250,11 +250,10 @@ class GroupInviteTelegramIntegrationTest {
     tripHasGroup(LINK);
     long invitationId = invite(bob);
 
-    transactions.executeWithoutResult(
-        status -> {
-          accept(bob, invitationId);
-          assertSilence();
-        });
+    transactions.executeWithoutResult(status -> {
+      accept(bob, invitationId);
+      assertSilence();
+    });
 
     assertThat(bot.waitForMessages(2, ARRIVAL_MILLIS)).isTrue();
     assertThat(privateMessages()).containsExactly(inviteTo(BOB_TELEGRAM, LINK));
@@ -266,11 +265,10 @@ class GroupInviteTelegramIntegrationTest {
     tripHasGroup(LINK);
     long invitationId = invite(bob);
 
-    transactions.executeWithoutResult(
-        status -> {
-          accept(bob, invitationId);
-          status.setRollbackOnly();
-        });
+    transactions.executeWithoutResult(status -> {
+      accept(bob, invitationId);
+      status.setRollbackOnly();
+    });
 
     assertThat(participationRepository.count()).isZero();
     assertThat(bot.waitForMessages(1, SILENCE_MILLIS)).isFalse();
@@ -281,11 +279,10 @@ class GroupInviteTelegramIntegrationTest {
     join(newUser("Bob", "bob@example.com", BOB_TELEGRAM));
     tripHasGroup(null);
 
-    transactions.executeWithoutResult(
-        status -> {
-          telegramService.storeInviteLink(CHAT_ID, LINK, true);
-          status.setRollbackOnly();
-        });
+    transactions.executeWithoutResult(status -> {
+      telegramService.storeInviteLink(CHAT_ID, LINK, true);
+      status.setRollbackOnly();
+    });
 
     assertThat(storedLink()).isNull();
     assertThat(bot.waitForMessages(1, SILENCE_MILLIS)).isFalse();

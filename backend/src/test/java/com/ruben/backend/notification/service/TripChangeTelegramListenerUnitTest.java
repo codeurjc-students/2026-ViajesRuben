@@ -106,12 +106,11 @@ class TripChangeTelegramListenerUnitTest {
 
     assertThat(logs.list)
         .singleElement()
-        .satisfies(
-            line -> {
-              assertThat(line.getFormattedMessage())
-                  .contains("trip 1", "(TelegramApiException)")
-                  .doesNotContain("Secret plan", "Ana");
-              assertThat(line.getThrowableProxy()).isNull();
-            });
+        .satisfies(line -> {
+          assertThat(line.getFormattedMessage())
+              .contains("trip 1", "(TelegramApiException)")
+              .doesNotContain("Secret plan", "Ana");
+          assertThat(line.getThrowableProxy()).isNull();
+        });
   }
 }
