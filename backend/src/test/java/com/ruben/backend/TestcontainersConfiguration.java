@@ -12,6 +12,6 @@ public class TestcontainersConfiguration {
   @Bean
   @ServiceConnection
   MySQLContainer mysqlContainer() {
-    return new MySQLContainer(DockerImageName.parse("mysql:9"));
+    return new MySQLContainer(DockerImageName.parse("mysql:26.10.0.1"));
   }
 }

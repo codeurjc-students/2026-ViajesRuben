@@ -68,6 +68,11 @@ The application has three parts that run as independent processes:
 
 Technologies used by the application at runtime.
 
+Every dependency is on the latest major version available (updated in December 2026), except:
+
+- TypeScript 6.0.3: `typescript-eslint` does not support TypeScript 7 yet.
+- Testcontainers 2.0.5 and react-bootstrap 2.10.10: they are the latest versions available, although they are more than three months old.
+
 ### Java
 
 Programming language of the backend. The project uses Java 21, the current long-term support (LTS) version.
@@ -212,7 +217,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   B["Browser"] -- "HTTPS :443<br/>SPA + REST API" --> A["app container<br/>rubenruiz7/tripmate<br/>Spring Boot :443"]
-  A -- "JDBC<br/>(internal network)" --> D[("db container<br/>mysql:9<br/>volume db-data")]
+  A -- "JDBC<br/>(internal network)" --> D[("db container<br/>mysql:26.10<br/>volume db-data")]
   A -- "SMTP :1025<br/>(internal network)" --> M["mailpit container<br/>axllent/mailpit<br/>test inbox"]
   B -- "HTTP :8025<br/>test inbox" --> M
 ```
@@ -225,8 +230,8 @@ flowchart LR
 
 | Stage      | Base image                      | What it does                                                                                      |
 | ---------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `frontend` | `node:24-alpine`                | `npm ci` and `npm run build` in `frontend/`                                                       |
-| `backend`  | `maven:3.9-eclipse-temurin-21`  | Copies the frontend build into Spring's static resources and packages the jar (`-DskipTests`)     |
+| `frontend` | `node:26-alpine`                | `npm ci` and `npm run build` in `frontend/`                                                       |
+| `backend`  | `maven:3.10-eclipse-temurin-21` | Copies the frontend build into Spring's static resources and packages the jar (`-DskipTests`)     |
 | runtime    | `eclipse-temurin:21-jre-alpine` | Only the jar, run by the non-root user `tripmate`; HTTPS on port 443 with the keystore in the jar |
 
 The tests are not run while building the image: they run in CI. The resulting image is about 415 MB (the JRE is 165 MB and the jar 68 MB).
@@ -1296,7 +1301,7 @@ This section runs the application from the source code. To run the packaged appl
 1. **Start the database.** The first time, create the MySQL container (the values must match `backend/src/main/resources/application.properties`):
 
    ```bash
-   docker run -d --name tripmate-mysql -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=tripmate -p 3307:3306 mysql:9
+   docker run -d --name tripmate-mysql -e MYSQL_ROOT_PASSWORD=password -e MYSQL_DATABASE=tripmate -p 3307:3306 mysql:26.10.0.1
    ```
 
    The next times, start the existing container:
@@ -1318,7 +1323,7 @@ This section runs the application from the source code. To run the packaged appl
 2. **Start the test inbox** (optional: only to see the invitation emails). Mailpit catches the emails that the backend sends, so nothing reaches a real address. The first time:
 
    ```bash
-   docker run -d --name tripmate-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit:v1.33.1
+   docker run -d --name tripmate-mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit:v1.35.1
    ```
 
    The next times, `docker start tripmate-mailpit`. The emails are read at http://localhost:8025. The backend sends to `localhost:1025` by default, so nothing else has to be configured, except the address of the links: they start with `APP_PUBLIC_URL` (`https://localhost` by default), and the backend alone does not serve the web client, so start it with `APP_PUBLIC_URL=http://localhost:5173`, the address of the Vite server (step 5). The other variables are in [Execution](execution.md#email-settings). Without the inbox the invitations still work: the email fails, is logged, and nothing else changes. On Docker Desktop for Windows the SMTP port published on the host did not answer on the development machine (see [Problems and solutions](#problems-and-solutions)); if the emails do not arrive, run the application with Docker Compose instead.

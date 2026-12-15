@@ -30,7 +30,7 @@ import org.testcontainers.utility.DockerImageName;
 class FlywayBaselineIntegrationTest {
 
   @ServiceConnection
-  static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:9"));
+  static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:26.10.0.1"));
 
   static {
     MYSQL.start();

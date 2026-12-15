@@ -297,6 +297,8 @@ docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:0.2 down
 docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:1.0 up -d --yes
 ```
 
+Version 1.0 also moves the database from MySQL 9 to MySQL 26.10. The first start upgrades the data files of the volume in place, so a volume cannot go back to the 0.2 version afterwards. Flyway logs a warning that MySQL 26.10 is newer than the latest version it has been verified with; the migrations run normally.
+
 **From 0.1**, start release 0.2 once on the data, wait until the application is ready, and then upgrade to 1.0 as above. Version 1.0 cannot start directly on a 0.1 database.
 
 ## Deploying on an external server

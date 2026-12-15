@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependencies and images updated to their latest major versions: Spring Boot 4.1 → 4.2, MySQL 9 → 26.10 (the 1.0 Compose file upgrades the data of a 0.2 volume in place, see the [execution guide](docs/execution.md#upgrading-from-a-previous-version)), Flyway 13, rest-assured 7, Maven 3.10, Node 26 in the Docker build, Jest DOM 8 and the rest of the frontend packages. The exceptions are in the [development guide](docs/development-guide.md#technologies).
 - The AI client interface (`AiClient.generate`) receives the type of the request, so that the fake provider can answer a generation with proposals and a reorganization with changes.
 - The links of the administrator's dashboard ("Gestionar usuarios" and "Moderar viajes") are now white buttons with dark text, readable over the background picture.
 - The "Volver al viaje" link of the AI generator page is a large white button, readable over the background picture.
