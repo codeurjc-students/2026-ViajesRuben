@@ -89,10 +89,9 @@ public class ReorganizationService {
     List<ScheduleChangeDTO> changes =
         parser
             .parse(answer, trip.getStartDate(), trip.getEndDate(), byId)
-            .orElseThrow(
-                () ->
-                    new AiUnavailableException(
-                        "The AI service did not return a valid reorganization."));
+            .orElseThrow(() ->
+                new AiUnavailableException(
+                    "The AI service did not return a valid reorganization."));
     log.info("User {} got {} AI changes for trip {}", userId, changes.size(), tripId);
     return new ReorganizationDTO(changes);
   }

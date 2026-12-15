@@ -269,11 +269,10 @@ public class InvitationService {
   private static void checkSortable(Pageable pageable, Set<String> sortable) {
     pageable
         .getSort()
-        .forEach(
-            order -> {
-              if (!sortable.contains(order.getProperty())) {
-                throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
-              }
-            });
+        .forEach(order -> {
+          if (!sortable.contains(order.getProperty())) {
+            throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
+          }
+        });
   }
 }

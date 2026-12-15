@@ -62,10 +62,9 @@ class ImageServiceIntegrationTest {
 
   @Test
   void anInvalidImageIsNotStored() {
-    assertThatThrownBy(
-            () ->
-                imageService.store(
-                    new MockMultipartFile("file", "a.png", "image/png", ImageTestData.text())))
+    assertThatThrownBy(() ->
+            imageService.store(
+                new MockMultipartFile("file", "a.png", "image/png", ImageTestData.text())))
         .isInstanceOf(BadRequestException.class);
 
     assertThat(imageRepository.count()).isZero();

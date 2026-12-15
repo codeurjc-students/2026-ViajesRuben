@@ -290,12 +290,11 @@ public class TripService {
   private static void checkSortable(Pageable pageable) {
     pageable
         .getSort()
-        .forEach(
-            order -> {
-              if (!SORTABLE.contains(order.getProperty())) {
-                throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
-              }
-            });
+        .forEach(order -> {
+          if (!SORTABLE.contains(order.getProperty())) {
+            throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
+          }
+        });
   }
 
   private static void applyOptionalFields(Trip trip, TripRequest request) {

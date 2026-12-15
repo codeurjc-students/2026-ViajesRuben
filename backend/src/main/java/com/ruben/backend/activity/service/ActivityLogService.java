@@ -66,12 +66,11 @@ public class ActivityLogService {
   public PageDTO<ActivityLogEntryDTO> findPage(Long tripId, Pageable pageable) {
     pageable
         .getSort()
-        .forEach(
-            order -> {
-              if (!SORTABLE.contains(order.getProperty())) {
-                throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
-              }
-            });
+        .forEach(order -> {
+          if (!SORTABLE.contains(order.getProperty())) {
+            throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
+          }
+        });
     tripAccessService.findForRead(tripId);
     return PageDTO.from(
         entryRepository.findByTripId(tripId, pageable).map(ActivityLogEntryDTO::from));

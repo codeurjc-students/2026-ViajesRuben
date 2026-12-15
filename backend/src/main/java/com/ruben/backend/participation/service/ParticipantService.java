@@ -69,12 +69,11 @@ public class ParticipantService {
   public PageDTO<ParticipantDTO> findPage(Long tripId, Pageable pageable) {
     pageable
         .getSort()
-        .forEach(
-            order -> {
-              if (!SORTABLE.contains(order.getProperty())) {
-                throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
-              }
-            });
+        .forEach(order -> {
+          if (!SORTABLE.contains(order.getProperty())) {
+            throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
+          }
+        });
     Trip trip = tripAccessService.findForRead(tripId);
     boolean isCreator = trip.getCreator().getId().equals(authService.getCurrentUser().id());
     return PageDTO.from(

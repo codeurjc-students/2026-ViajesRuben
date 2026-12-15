@@ -36,12 +36,11 @@ public class SecurityConfig {
     DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
     provider.setPasswordEncoder(passwordEncoder);
     provider.setPreAuthenticationChecks(user -> {});
-    provider.setPostAuthenticationChecks(
-        user -> {
-          if (!user.isAccountNonLocked()) {
-            throw new LockedException("Account is blocked");
-          }
-        });
+    provider.setPostAuthenticationChecks(user -> {
+      if (!user.isAccountNonLocked()) {
+        throw new LockedException("Account is blocked");
+      }
+    });
     return new ProviderManager(provider);
   }
 
@@ -58,44 +57,38 @@ public class SecurityConfig {
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            requests ->
-                requests
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/v1/auth/login",
-                        "/api/v1/auth/logout",
-                        "/api/v1/users")
-                    .permitAll()
-                    // Trips belong to their creator and need a login, except the read-only
-                    // public itineraries (the published trips) of the public home page (B1, I7).
-                    // Only these GETs are public: copying one (I9, a POST) needs a login.
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/v1/trips/public",
-                        "/api/v1/trips/public/*",
-                        "/api/v1/trips/public/*/activities")
-                    .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/v1/images/*")
-                    .permitAll()
-                    .requestMatchers("/api/v1/admin/**")
-                    .hasRole("ADMIN")
-                    .requestMatchers("/api/**")
-                    .authenticated()
-                    .anyRequest()
-                    .permitAll())
-        .oauth2ResourceServer(
-            resourceServer ->
-                resourceServer
-                    .bearerTokenResolver(tokenResolver)
-                    .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
-                    .authenticationEntryPoint(authenticationEntryPoint)
-                    .accessDeniedHandler(accessDeniedHandler))
-        .exceptionHandling(
-            handling ->
-                handling
-                    .authenticationEntryPoint(authenticationEntryPoint)
-                    .accessDeniedHandler(accessDeniedHandler));
+        .authorizeHttpRequests(requests ->
+            requests
+                .requestMatchers(
+                    HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/users")
+                .permitAll()
+                // Trips belong to their creator and need a login, except the read-only
+                // public itineraries (the published trips) of the public home page (B1, I7).
+                // Only these GETs are public: copying one (I9, a POST) needs a login.
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/trips/public",
+                    "/api/v1/trips/public/*",
+                    "/api/v1/trips/public/*/activities")
+                .permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/images/*")
+                .permitAll()
+                .requestMatchers("/api/v1/admin/**")
+                .hasRole("ADMIN")
+                .requestMatchers("/api/**")
+                .authenticated()
+                .anyRequest()
+                .permitAll())
+        .oauth2ResourceServer(resourceServer ->
+            resourceServer
+                .bearerTokenResolver(tokenResolver)
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler))
+        .exceptionHandling(handling ->
+            handling
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler));
     return http.build();
   }
 }

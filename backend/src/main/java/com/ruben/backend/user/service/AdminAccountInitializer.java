@@ -39,10 +39,9 @@ public class AdminAccountInitializer implements ApplicationRunner {
     User admin =
         userRepository
             .findByEmail(email)
-            .orElseGet(
-                () ->
-                    new User(
-                        adminProperties.name(), email, adminProperties.passwordHash(), Role.ADMIN));
+            .orElseGet(() ->
+                new User(
+                    adminProperties.name(), email, adminProperties.passwordHash(), Role.ADMIN));
     admin.setName(adminProperties.name());
     admin.setPassword(adminProperties.passwordHash());
     admin.setRole(Role.ADMIN);

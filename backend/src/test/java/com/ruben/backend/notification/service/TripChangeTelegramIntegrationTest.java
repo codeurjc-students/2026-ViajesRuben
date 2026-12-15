@@ -338,11 +338,10 @@ class TripChangeTelegramIntegrationTest {
 
   @Test
   void nothingIsSentBeforeTheChangeIsCommitted() throws Exception {
-    transactions.executeWithoutResult(
-        status -> {
-          activityService.create(tripId, activityRequest("Colosseum", null));
-          assertSilence();
-        });
+    transactions.executeWithoutResult(status -> {
+      activityService.create(tripId, activityRequest("Colosseum", null));
+      assertSilence();
+    });
 
     assertGroupGets(itinerary(ActivityLogAction.CREATED, "Colosseum"));
   }
@@ -351,13 +350,12 @@ class TripChangeTelegramIntegrationTest {
   void rolledBackChangesSendNothing() {
     join(bob);
 
-    transactions.executeWithoutResult(
-        status -> {
-          tripService.update(tripId, tripRequest("Rome", END.plusDays(2)));
-          activityService.create(tripId, activityRequest("Colosseum", null));
-          participantService.remove(tripId, bob.getId());
-          status.setRollbackOnly();
-        });
+    transactions.executeWithoutResult(status -> {
+      tripService.update(tripId, tripRequest("Rome", END.plusDays(2)));
+      activityService.create(tripId, activityRequest("Colosseum", null));
+      participantService.remove(tripId, bob.getId());
+      status.setRollbackOnly();
+    });
 
     assertThat(trip().getEndDate()).isEqualTo(END);
     assertThat(participationRepository.count()).isOne();

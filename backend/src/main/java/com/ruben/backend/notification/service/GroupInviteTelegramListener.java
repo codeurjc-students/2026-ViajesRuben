@@ -47,12 +47,11 @@ public class GroupInviteTelegramListener {
   public void onGroupInviteLinkStored(GroupInviteLinkStoredEvent event) {
     tripTelegramService
         .findGroupInvite(event.tripId())
-        .ifPresent(
-            invite ->
-                send(
-                    event.tripId(),
-                    invite,
-                    participationService.findTelegramRecipients(event.tripId())));
+        .ifPresent(invite ->
+            send(
+                event.tripId(),
+                invite,
+                participationService.findTelegramRecipients(event.tripId())));
   }
 
   @Async
@@ -60,11 +59,10 @@ public class GroupInviteTelegramListener {
   public void onParticipantJoined(ParticipantJoinedEvent event) {
     tripTelegramService
         .findGroupInvite(event.tripId())
-        .ifPresent(
-            invite ->
-                participationService
-                    .findTelegramRecipient(event.tripId(), event.userId())
-                    .ifPresent(recipient -> send(event.tripId(), invite, List.of(recipient))));
+        .ifPresent(invite ->
+            participationService
+                .findTelegramRecipient(event.tripId(), event.userId())
+                .ifPresent(recipient -> send(event.tripId(), invite, List.of(recipient))));
   }
 
   private void send(Long tripId, GroupInvite invite, List<TelegramRecipient> recipients) {

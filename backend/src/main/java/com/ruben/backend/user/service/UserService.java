@@ -111,12 +111,11 @@ public class UserService {
   public PageDTO<AdminUserDTO> findPage(String search, Pageable pageable) {
     pageable
         .getSort()
-        .forEach(
-            order -> {
-              if (!SORTABLE.contains(order.getProperty())) {
-                throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
-              }
-            });
+        .forEach(order -> {
+          if (!SORTABLE.contains(order.getProperty())) {
+            throw new BadRequestException("Cannot sort by '" + order.getProperty() + "'");
+          }
+        });
     String text = search == null || search.isBlank() ? null : search.trim();
     return PageDTO.from(userRepository.searchUsers(text, pageable).map(AdminUserDTO::from));
   }

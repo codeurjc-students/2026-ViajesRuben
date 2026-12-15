@@ -811,10 +811,9 @@ public class DataLoader implements CommandLineRunner {
       User user =
           userRepository
               .findByEmail(sample.email())
-              .orElseGet(
-                  () ->
-                      userRepository.save(
-                          new User(sample.name(), sample.email(), encodedPassword, Role.USER)));
+              .orElseGet(() ->
+                  userRepository.save(
+                      new User(sample.name(), sample.email(), encodedPassword, Role.USER)));
       loadTrips(user, sample.trips());
     }
     userRepository
@@ -843,11 +842,10 @@ public class DataLoader implements CommandLineRunner {
     trips.addAll(tripRepository.saveAll(missing));
     Map<String, SampleTrip> byName =
         samples.stream().collect(Collectors.toMap(SampleTrip::name, sample -> sample));
-    trips.forEach(
-        trip -> {
-          loadCover(trip, byName.get(trip.getName()));
-          loadItinerary(owner, trip);
-        });
+    trips.forEach(trip -> {
+      loadCover(trip, byName.get(trip.getName()));
+      loadItinerary(owner, trip);
+    });
   }
 
   /**

@@ -66,11 +66,10 @@ public class TripChangeTelegramListener {
     try {
       tripTelegramService
           .findGroupChatId(tripId)
-          .ifPresent(
-              chatId -> {
-                telegramBot.sendMessage(chatId, text.get());
-                log.info("Change of trip {} handed to the bot for its Telegram group", tripId);
-              });
+          .ifPresent(chatId -> {
+            telegramBot.sendMessage(chatId, text.get());
+            log.info("Change of trip {} handed to the bot for its Telegram group", tripId);
+          });
     } catch (RuntimeException e) {
       log.warn(
           "Change of trip {} not sent to its Telegram group ({})",

@@ -1066,10 +1066,8 @@ class ActivityServiceUnitTest {
     Activity museum = activity(5L);
     when(activityRepository.findByIdAndTripId(99L, 1L)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () ->
-                activityService.reschedule(
-                    1L, List.of(moveTo(5L, START, 9), moveTo(99L, START, 11))))
+    assertThatThrownBy(() ->
+            activityService.reschedule(1L, List.of(moveTo(5L, START, 9), moveTo(99L, START, 11))))
         .isInstanceOf(ResourceNotFoundException.class);
 
     assertThat(museum.getStartTime()).isNull();
@@ -1085,10 +1083,9 @@ class ActivityServiceUnitTest {
     activity(6L);
 
     for (LocalDate outside : List.of(START.minusDays(1), END.plusDays(1))) {
-      assertThatThrownBy(
-              () ->
-                  activityService.reschedule(
-                      1L, List.of(moveTo(5L, START, 9), moveTo(6L, outside, 11))))
+      assertThatThrownBy(() ->
+              activityService.reschedule(
+                  1L, List.of(moveTo(5L, START, 9), moveTo(6L, outside, 11))))
           .isInstanceOf(BadRequestException.class)
           .hasMessage("The date is outside the trip's dates");
     }
@@ -1102,10 +1099,8 @@ class ActivityServiceUnitTest {
   void rescheduleRejectsAnActivityListedTwice() {
     creatorMayWrite();
 
-    assertThatThrownBy(
-            () ->
-                activityService.reschedule(
-                    1L, List.of(moveTo(5L, START, 9), moveTo(5L, START, 11))))
+    assertThatThrownBy(() ->
+            activityService.reschedule(1L, List.of(moveTo(5L, START, 9), moveTo(5L, START, 11))))
         .isInstanceOf(BadRequestException.class)
         .hasMessage("An activity appears more than once");
 

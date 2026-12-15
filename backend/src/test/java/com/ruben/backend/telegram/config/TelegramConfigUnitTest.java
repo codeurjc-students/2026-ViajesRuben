@@ -49,14 +49,12 @@ class TelegramConfigUnitTest {
   void aBlankTokenDisablesTheBot(String token) {
     runner
         .withPropertyValues("app.telegram.bot-token=" + token)
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(TelegramBot.class);
-              assertThat(context.getBean(TelegramBot.class))
-                  .isInstanceOf(DisabledTelegramBot.class);
-              assertThat(context).doesNotHaveBean(TelegramBotApiClient.class);
-              assertThat(context).doesNotHaveBean(TelegramPoller.class);
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(TelegramBot.class);
+          assertThat(context.getBean(TelegramBot.class)).isInstanceOf(DisabledTelegramBot.class);
+          assertThat(context).doesNotHaveBean(TelegramBotApiClient.class);
+          assertThat(context).doesNotHaveBean(TelegramPoller.class);
+        });
 
     assertThat(appender.list)
         .extracting(ILoggingEvent::getFormattedMessage)
@@ -65,9 +63,8 @@ class TelegramConfigUnitTest {
 
   @Test
   void noTokenAtAllDisablesTheBot() {
-    runner.run(
-        context ->
-            assertThat(context.getBean(TelegramBot.class)).isInstanceOf(DisabledTelegramBot.class));
+    runner.run(context ->
+        assertThat(context.getBean(TelegramBot.class)).isInstanceOf(DisabledTelegramBot.class));
   }
 
   @Test
@@ -75,14 +72,12 @@ class TelegramConfigUnitTest {
     runner
         .withPropertyValues(
             "app.telegram.bot-token=123:test-token\n", "app.telegram.bot-username=tripmate_bot")
-        .run(
-            context -> {
-              assertThat(context).hasSingleBean(TelegramBotApiClient.class);
-              assertThat(context).hasSingleBean(TelegramPoller.class);
-              assertThat(context.getBean(TelegramBot.class))
-                  .isInstanceOf(TelegramBotApiClient.class);
-              assertThat(context.getBean(TelegramBot.class).username()).contains("tripmate_bot");
-            });
+        .run(context -> {
+          assertThat(context).hasSingleBean(TelegramBotApiClient.class);
+          assertThat(context).hasSingleBean(TelegramPoller.class);
+          assertThat(context.getBean(TelegramBot.class)).isInstanceOf(TelegramBotApiClient.class);
+          assertThat(context.getBean(TelegramBot.class).username()).contains("tripmate_bot");
+        });
 
     assertThat(appender.list).isEmpty();
   }
