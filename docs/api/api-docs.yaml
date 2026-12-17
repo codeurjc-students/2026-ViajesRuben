@@ -1,7 +1,11 @@
 openapi: 3.1.0
 info:
-  title: OpenAPI definition
-  version: v0
+  title: TripMate API
+  description:
+    "REST API of TripMate, a collaborative planner for group trips. All endpoints are under
+    /api/v1. Authentication uses a JWT in the HttpOnly cookie AuthToken, set by POST
+    /api/v1/auth/login."
+  version: 1.0.0
 servers:
   - url: https://localhost
     description: Generated server url
