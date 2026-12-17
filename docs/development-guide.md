@@ -1092,24 +1092,24 @@ Cross-cutting tests that are not tied to one feature: `ErrorHandlingApiE2ETest`,
 
 ### Test statistics
 
-Results of running every suite on 26/11/2026 (all tests passed, with MySQL in Docker, and for the client – server integration and UI tests the backend on https://localhost:8443 with a new database that only has the sample data, and the production build of the frontend served by `vite preview`):
+Results of running every suite on 17/12/2026 (all tests passed, with MySQL in Docker, and for the client – server integration and UI tests the backend on https://localhost:8443 with a new database that only has the sample data, and the production build of the frontend served by `vite preview`):
 
 | Type                        | Test classes / files | Number of tests | Result  | Command                                       |
 | --------------------------- | -------------------- | --------------- | ------- | --------------------------------------------- |
-| Backend unit                | 68                   | 542             | ✅ pass | `./mvnw test -Dtest='*UnitTest'`              |
-| Backend integration         | 16                   | 163             | ✅ pass | `./mvnw test -Dtest='*IntegrationTest'`       |
-| Backend system (REST API)   | 20                   | 298             | ✅ pass | `./mvnw test -Dtest='*ApiE2ETest'`            |
-| Frontend unit               | 79                   | 858             | ✅ pass | `npm run test:coverage`                       |
-| Client – server integration | 14                   | 137             | ✅ pass | `npm run test:int`                            |
-| Frontend system (UI)        | 19                   | 61              | ✅ pass | `./mvnw test -Dtest='*UiE2ETest' -Dapp.url=…` |
-| **Total**                   | **216**              | **2,059**       |         |                                               |
+| Backend unit                | 105                  | 884             | ✅ pass | `./mvnw test -Dtest='*UnitTest'`              |
+| Backend integration         | 25                   | 217             | ✅ pass | `./mvnw test -Dtest='*IntegrationTest'`       |
+| Backend system (REST API)   | 29                   | 352             | ✅ pass | `./mvnw test -Dtest='*ApiE2ETest'`            |
+| Frontend unit               | 86                   | 961             | ✅ pass | `npm run test:coverage`                       |
+| Client – server integration | 18                   | 157             | ✅ pass | `npm run test:int`                            |
+| Frontend system (UI)        | 23                   | 68              | ✅ pass | `./mvnw test -Dtest='*UiE2ETest' -Dapp.url=…` |
+| **Total**                   | **286**              | **2,639**       |         |                                               |
 
 Line coverage, measured as the CI does it (the backend only from the unit tests, with a clean `jacoco.exec`):
 
 | Side     | Tool                     | Line coverage | Required |
 | -------- | ------------------------ | ------------- | -------- |
-| Backend  | JaCoCo, `*UnitTest` only | 97.4%         | ≥ 70%    |
-| Frontend | Vitest (V8), unit tests  | 98.4%         | ≥ 70%    |
+| Backend  | JaCoCo, `*UnitTest` only | 97.6%         | ≥ 70%    |
+| Frontend | Vitest (V8), unit tests  | 98.6%         | ≥ 70%    |
 
 Backend unit tests (the integration and REST API runs end in the same way, with the figures of the table above):
 

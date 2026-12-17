@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The "Volver al viaje" link of the AI generator page is a large white button, readable over the background picture.
 - Hibernate no longer creates or updates the schema, it only validates it (`ddl-auto=validate`). The `DDL_AUTO` environment variable has been removed.
 - A 0.1 database cannot be upgraded directly: start release 0.2 on it once first (see the [execution guide](docs/execution.md#upgrading-from-a-previous-version)).
+- The OpenAPI document has its own title ("TripMate API"), a description and version 1.0.0 instead of springdoc's defaults.
+
+### Fixed
+
+- Issues reported by SonarQube Cloud after Phase 5, with no change in behaviour.
+- Moderate ReDoS advisory in `semver`, a development-only dependency of the frontend (`npm audit fix`).
 
 ## [0.2.0] - 2026-11-27
 
