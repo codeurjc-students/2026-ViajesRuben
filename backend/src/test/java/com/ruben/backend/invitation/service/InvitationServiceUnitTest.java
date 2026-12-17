@@ -169,14 +169,14 @@ class InvitationServiceUnitTest {
 
   @Test
   void createLinksTheAccountThatOwnsTheEmail() {
-    User carlos = UserTestData.user(8L, "carlos@example.com", Role.USER, UserStatus.ACTIVE);
+    User invitedCarlos = UserTestData.user(8L, "carlos@example.com", Role.USER, UserStatus.ACTIVE);
     anaOwnsTheTrip();
     saveAssignsId(5L);
-    when(userRepository.findByEmail("carlos@example.com")).thenReturn(Optional.of(carlos));
+    when(userRepository.findByEmail("carlos@example.com")).thenReturn(Optional.of(invitedCarlos));
 
     invitationService.create(1L, new InvitationRequest("Carlos@example.com"));
 
-    assertThat(savedInvitation().getInvitedUser()).isSameAs(carlos);
+    assertThat(savedInvitation().getInvitedUser()).isSameAs(invitedCarlos);
   }
 
   @Test

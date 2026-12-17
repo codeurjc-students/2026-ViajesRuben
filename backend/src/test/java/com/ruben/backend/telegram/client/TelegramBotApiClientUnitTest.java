@@ -368,8 +368,8 @@ class TelegramBotApiClientUnitTest {
     assertThatThrownBy(() -> client.sendMessage(1L, "Hi"))
         .satisfies(e -> assertThat(e.getMessage()).doesNotContain("test-token"));
 
-    assertThat(appender.list).isNotEmpty();
     assertThat(appender.list)
+        .isNotEmpty()
         .allSatisfy(event -> {
           assertThat(event.getFormattedMessage()).doesNotContain("test-token");
           assertThat(event.getThrowableProxy()).isNull();

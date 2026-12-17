@@ -15,19 +15,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class GroupInviteComposer {
 
-  private static final String TEMPLATE = "telegram/group-invite.txt";
+  private static final String TEMPLATE_RESOURCE = "telegram/group-invite.txt";
 
   private final String template;
   private final String publicUrl;
 
   @Autowired
   public GroupInviteComposer(MailProperties properties) {
-    this(properties, TextTemplates.read(TEMPLATE));
+    this(properties, TextTemplates.read(TEMPLATE_RESOURCE));
   }
 
   GroupInviteComposer(MailProperties properties, String template) {
     this.template = template.replace("\r\n", "\n").strip();
-    this.publicUrl = properties.publicUrl().strip().replaceAll("/+$", "");
+    this.publicUrl = TextTemplates.withoutTrailingSlashes(properties.publicUrl().strip());
   }
 
   public String compose(Long tripId, GroupInvite invite) {

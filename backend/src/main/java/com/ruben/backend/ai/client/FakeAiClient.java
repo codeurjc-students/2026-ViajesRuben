@@ -43,6 +43,7 @@ public class FakeAiClient implements AiClient {
   private static final int FIRST_MINUTE = 8 * 60;
   private static final int LAST_MINUTE = 23 * 60 + 59;
   private static final int DEFAULT_MINUTES = 60;
+  private static final String END_TIME = "endTime";
 
   private final JsonMapper jsonMapper;
 
@@ -73,25 +74,24 @@ public class FakeAiClient implements AiClient {
       for (JsonNode activity : prompt.path("activities")) {
         if (activity.path("conflicts").isEmpty()
             && activity.path("day").asLong(0) == days
-            && activity.path("endTime").isString()) {
-          next = Math.max(next, minuteOf(activity.path("endTime")));
+            && activity.path(END_TIME).isString()) {
+          next = Math.max(next, minuteOf(activity.path(END_TIME)));
         }
       }
       for (JsonNode activity : prompt.path("activities")) {
-        if (activity.path("conflicts").isEmpty()) {
-          continue;
+        if (!activity.path("conflicts").isEmpty()) {
+          int end = next + minutesOf(activity);
+          if (end > LAST_MINUTE) {
+            break;
+          }
+          Map<String, Object> change = new LinkedHashMap<>();
+          change.put("activityId", activity.path("id").asLong(0));
+          change.put("day", days);
+          change.put("startTime", format(next));
+          change.put(END_TIME, format(end));
+          changes.add(change);
+          next = end;
         }
-        int end = next + minutesOf(activity);
-        if (end > LAST_MINUTE) {
-          break;
-        }
-        Map<String, Object> change = new LinkedHashMap<>();
-        change.put("activityId", activity.path("id").asLong(0));
-        change.put("day", days);
-        change.put("startTime", format(next));
-        change.put("endTime", format(end));
-        changes.add(change);
-        next = end;
       }
     } catch (JacksonException e) {
       changes.clear();
@@ -101,7 +101,7 @@ public class FakeAiClient implements AiClient {
 
   private static int minutesOf(JsonNode activity) {
     JsonNode start = activity.path("startTime");
-    JsonNode end = activity.path("endTime");
+    JsonNode end = activity.path(END_TIME);
     return start.isString() && end.isString() ? minuteOf(end) - minuteOf(start) : DEFAULT_MINUTES;
   }
 

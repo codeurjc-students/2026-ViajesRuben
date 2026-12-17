@@ -34,7 +34,7 @@ public class InvitationEmailComposer {
     }
     this.subjectTemplate = text.substring(0, lineEnd).strip();
     this.bodyTemplate = text.substring(lineEnd + 1).strip();
-    this.publicUrl = properties.publicUrl().strip().replaceAll("/+$", "");
+    this.publicUrl = TextTemplates.withoutTrailingSlashes(properties.publicUrl().strip());
   }
 
   public EmailContent compose(InvitationCreatedEvent event) {

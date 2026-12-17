@@ -2,6 +2,7 @@ package com.ruben.backend.notification.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -29,6 +30,7 @@ import com.ruben.backend.user.service.AdminAccountInitializer;
 import com.ruben.backend.user.service.UserService;
 import jakarta.mail.Message;
 import jakarta.mail.internet.MimeMessage;
+import java.time.Duration;
 import java.time.LocalDate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -194,10 +196,7 @@ class InvitationMailIntegrationTest {
       InvitationDTO invitation = invite("friend@example.com");
 
       assertThat(invitationRepository.findById(invitation.id())).isPresent();
-      long deadline = System.currentTimeMillis() + 5000;
-      while (logs.list.isEmpty() && System.currentTimeMillis() < deadline) {
-        Thread.sleep(50);
-      }
+      await().atMost(Duration.ofSeconds(5)).until(() -> !logs.list.isEmpty());
       assertThat(logs.list).hasSize(1);
       assertThat(logs.list.getFirst().getLevel()).isEqualTo(Level.WARN);
       // The email is sent in the background: not on the thread that created the invitation.
@@ -206,9 +205,6 @@ class InvitationMailIntegrationTest {
       assertThat(logs.list.getFirst().getFormattedMessage())
           .contains("invitation " + invitation.id())
           .doesNotContain("friend@example.com");
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new AssertionError(e);
     } finally {
       GREEN_MAIL.start();
     }

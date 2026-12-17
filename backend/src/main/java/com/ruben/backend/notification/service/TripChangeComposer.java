@@ -56,7 +56,7 @@ public class TripChangeComposer {
       }
     }
     this.texts = texts;
-    this.publicUrl = properties.publicUrl().strip().replaceAll("/+$", "");
+    this.publicUrl = TextTemplates.withoutTrailingSlashes(properties.publicUrl().strip());
   }
 
   public String compose(TripDatesChangedEvent event) {

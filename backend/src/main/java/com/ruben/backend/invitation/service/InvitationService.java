@@ -53,6 +53,8 @@ public class InvitationService {
 
   private static final SecureRandom RANDOM = new SecureRandom();
 
+  private static final String NOT_FOUND = "Invitation not found";
+
   private final InvitationRepository invitationRepository;
   private final UserRepository userRepository;
   private final TripAccessService tripAccessService;
@@ -144,7 +146,7 @@ public class InvitationService {
     return invitationRepository
         .findByIdAndTripId(id, tripId)
         .map(InvitationDTO::from)
-        .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
+        .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
   }
 
   /**
@@ -175,7 +177,7 @@ public class InvitationService {
     Invitation invitation =
         invitationRepository
             .findByToken(token)
-            .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
+            .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
     ensureInvitee(invitation, authService.getCurrentUser());
     return ReceivedInvitationDTO.from(invitation);
   }
@@ -199,7 +201,7 @@ public class InvitationService {
     Invitation invitation =
         invitationRepository
             .findWithDetailsById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
+            .orElseThrow(() -> new ResourceNotFoundException(NOT_FOUND));
     UserDTO current = authService.getCurrentUser();
     ensureInvitee(invitation, current);
     if (invitation.getStatus() != InvitationStatus.PENDING) {

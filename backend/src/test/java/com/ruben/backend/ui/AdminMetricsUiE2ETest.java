@@ -181,7 +181,10 @@ class AdminMetricsUiE2ETest {
     wait.until(ExpectedConditions.numberOfElementsToBe(CARD, 4));
     click(By.xpath("//main//a[normalize-space()='Moderar viajes']"));
     wait.until(ExpectedConditions.urlContains("/admin/trips"));
-    wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("admin-trips-search")));
+    assertThat(
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("admin-trips-search")))
+                .isDisplayed())
+        .isTrue();
   }
 
   @Test

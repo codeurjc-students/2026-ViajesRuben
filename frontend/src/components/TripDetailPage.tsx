@@ -25,6 +25,92 @@ import StoredImage from './StoredImage';
 import TripTelegramSection from './TripTelegramSection';
 import './TripDetailPage.css';
 
+function TripFacts({
+  trip,
+  remainingBudget,
+}: Readonly<{ trip: Trip; remainingBudget: number | null | undefined }>) {
+  return (
+    <dl className="trip-detail__facts">
+      <dt>Destino</dt>
+      <dd>{trip.destination}</dd>
+      <dt>Fechas</dt>
+      <dd>{formatDateRange(trip.startDate, trip.endDate)}</dd>
+      {trip.budget !== null && (
+        <>
+          <dt>Presupuesto</dt>
+          <dd>{formatBudget(trip.budget)}</dd>
+          {remainingBudget != null && (
+            <>
+              <dt>Presupuesto restante</dt>
+              <dd className={remainingBudget < 0 ? 'text-danger' : undefined}>
+                {formatBudget(remainingBudget)}
+              </dd>
+            </>
+          )}
+        </>
+      )}
+    </dl>
+  );
+}
+
+interface TripActionsProps {
+  tripId: number;
+  isCreator: boolean;
+  moderating: boolean;
+  published: boolean;
+  saving: boolean;
+  publicationFailed: boolean;
+  onTogglePublication: () => void;
+  onDelete: () => void;
+}
+
+/** The creator's buttons, or the administrator's delete button; nothing for a participant. */
+function TripActions({
+  tripId,
+  isCreator,
+  moderating,
+  published,
+  saving,
+  publicationFailed,
+  onTogglePublication,
+  onDelete,
+}: Readonly<TripActionsProps>) {
+  if (moderating) {
+    return (
+      <div className="d-flex flex-wrap gap-2">
+        <Button variant="outline-danger" onClick={onDelete}>
+          Eliminar viaje
+        </Button>
+      </div>
+    );
+  }
+  if (!isCreator) return null;
+  return (
+    <>
+      {publicationFailed && (
+        <Alert variant="danger" role="alert">
+          No se pudo cambiar la visibilidad del viaje. Inténtalo de nuevo.
+        </Alert>
+      )}
+      <div className="d-flex flex-wrap gap-2">
+        <Button
+          variant={published ? 'outline-secondary' : 'outline-success'}
+          disabled={saving}
+          onClick={onTogglePublication}
+        >
+          {published ? 'Despublicar' : 'Publicar'}
+        </Button>
+        <Link to={`/trips/${tripId}/edit`} className="btn btn-outline-primary">
+          Editar
+        </Link>
+        <Button variant="outline-danger" onClick={onDelete}>
+          Eliminar
+        </Button>
+      </div>
+    </>
+  );
+}
+
 /**
  * `/trips/:tripId`: the trip's summary and its itinerary. The creator also sees the invitations
  * (I1) and the participants (I3). A participant (I2) has no button to change the trip itself, but
@@ -114,56 +200,18 @@ export default function TripDetailPage() {
                 <Badge bg="success">Público</Badge>
               </p>
             )}
-            <dl className="trip-detail__facts">
-              <dt>Destino</dt>
-              <dd>{trip.destination}</dd>
-              <dt>Fechas</dt>
-              <dd>{formatDateRange(trip.startDate, trip.endDate)}</dd>
-              {trip.budget !== null && (
-                <>
-                  <dt>Presupuesto</dt>
-                  <dd>{formatBudget(trip.budget)}</dd>
-                  {cost?.remainingBudget != null && (
-                    <>
-                      <dt>Presupuesto restante</dt>
-                      <dd className={cost.remainingBudget < 0 ? 'text-danger' : undefined}>
-                        {formatBudget(cost.remainingBudget)}
-                      </dd>
-                    </>
-                  )}
-                </>
-              )}
-            </dl>
+            <TripFacts trip={trip} remainingBudget={cost?.remainingBudget} />
             {trip.description && <p className="trip-detail__description">{trip.description}</p>}
-            {moderating && (
-              <div className="d-flex flex-wrap gap-2">
-                <Button variant="outline-danger" onClick={() => setConfirming(true)}>
-                  Eliminar viaje
-                </Button>
-              </div>
-            )}
-            {isCreator && publicationFailed && (
-              <Alert variant="danger" role="alert">
-                No se pudo cambiar la visibilidad del viaje. Inténtalo de nuevo.
-              </Alert>
-            )}
-            {isCreator && (
-              <div className="d-flex flex-wrap gap-2">
-                <Button
-                  variant={published ? 'outline-secondary' : 'outline-success'}
-                  disabled={saving}
-                  onClick={() => togglePublication(trip.id)}
-                >
-                  {published ? 'Despublicar' : 'Publicar'}
-                </Button>
-                <Link to={`/trips/${trip.id}/edit`} className="btn btn-outline-primary">
-                  Editar
-                </Link>
-                <Button variant="outline-danger" onClick={() => setConfirming(true)}>
-                  Eliminar
-                </Button>
-              </div>
-            )}
+            <TripActions
+              tripId={trip.id}
+              isCreator={isCreator}
+              moderating={moderating}
+              published={published}
+              saving={saving}
+              publicationFailed={publicationFailed}
+              onTogglePublication={() => togglePublication(trip.id)}
+              onDelete={() => setConfirming(true)}
+            />
           </div>
           <DeleteTripModal
             trip={trip}
