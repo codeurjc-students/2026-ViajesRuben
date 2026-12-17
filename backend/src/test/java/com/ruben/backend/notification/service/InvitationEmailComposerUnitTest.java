@@ -104,8 +104,9 @@ class InvitationEmailComposerUnitTest {
 
   @Test
   void aTemplateWithoutBodyIsRefused() {
-    assertThatThrownBy(
-            () -> new InvitationEmailComposer(properties("https://x.example"), "only a subject"))
+    MailProperties properties = properties("https://x.example");
+
+    assertThatThrownBy(() -> new InvitationEmailComposer(properties, "only a subject"))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

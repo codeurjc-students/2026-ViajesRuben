@@ -194,7 +194,7 @@ class TelegramPollerUnitTest {
                 .contains("retrying in 1 s"));
     assertThat(appender.list)
         .filteredOn(event -> event.getFormattedMessage().contains("another instance"))
-        .allSatisfy(event -> assertThat(event.getLevel().toString()).isEqualTo("WARN"));
+        .allSatisfy(event -> assertThat(event.getLevel()).hasToString("WARN"));
   }
 
   @Test

@@ -35,6 +35,15 @@ final class TextTemplates {
     return text.replaceAll("\\p{Cntrl}+", " ").strip();
   }
 
+  /** The base URL of the links, so that a path starting with a slash can be appended to it. */
+  static String withoutTrailingSlashes(String url) {
+    int end = url.length();
+    while (end > 0 && url.charAt(end - 1) == '/') {
+      end--;
+    }
+    return url.substring(0, end);
+  }
+
   static String read(String resource) {
     try (var input = new ClassPathResource(resource).getInputStream()) {
       return new String(input.readAllBytes(), StandardCharsets.UTF_8);

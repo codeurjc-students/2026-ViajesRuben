@@ -34,8 +34,8 @@ export default function TripTelegramSection({ tripId }: Readonly<{ tripId: numbe
       .then((loaded) => {
         if (!cancelled) setStatus(loaded);
       })
-      .catch((failure: unknown) => {
-        if (!cancelled) setError(errorMessage(failure));
+      .catch((loadError: unknown) => {
+        if (!cancelled) setError(errorMessage(loadError));
       });
     return () => {
       cancelled = true;
@@ -48,8 +48,8 @@ export default function TripTelegramSection({ tripId }: Readonly<{ tripId: numbe
     setStillPending(false);
     try {
       await action();
-    } catch (failure) {
-      setError(errorMessage(failure));
+    } catch (actionError) {
+      setError(errorMessage(actionError));
     } finally {
       setBusy(false);
     }
@@ -61,13 +61,13 @@ export default function TripTelegramSection({ tripId }: Readonly<{ tripId: numbe
         const { url } = await createTripTelegramLink(tripId);
         setLinkUrl(url);
         window.open(url, '_blank', 'noopener,noreferrer');
-      } catch (failure) {
+      } catch (linkError) {
         // The trip or the account changed elsewhere: show how they are now.
-        if (failure instanceof ApiError && failure.status === 409) {
+        if (linkError instanceof ApiError && linkError.status === 409) {
           setLinkUrl(undefined);
           setStatus(await getTripTelegramStatus(tripId));
         }
-        throw failure;
+        throw linkError;
       }
     });
   }

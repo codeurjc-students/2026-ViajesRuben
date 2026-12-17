@@ -32,8 +32,8 @@ export default function ProfileTelegramCard({ userId }: Readonly<{ userId: numbe
       .then((loaded) => {
         if (!cancelled) setStatus(loaded);
       })
-      .catch((failure: unknown) => {
-        if (!cancelled) setError(errorMessage(failure));
+      .catch((loadError: unknown) => {
+        if (!cancelled) setError(errorMessage(loadError));
       });
     return () => {
       cancelled = true;
@@ -46,8 +46,8 @@ export default function ProfileTelegramCard({ userId }: Readonly<{ userId: numbe
     setStillPending(false);
     try {
       await action();
-    } catch (failure) {
-      setError(errorMessage(failure));
+    } catch (actionError) {
+      setError(errorMessage(actionError));
     } finally {
       setBusy(false);
     }
@@ -77,8 +77,8 @@ export default function ProfileTelegramCard({ userId }: Readonly<{ userId: numbe
       await disconnectTelegram(userId);
       setStatus({ available: true, connected: false });
       setConfirming(false);
-    } catch (failure) {
-      setDisconnectError(errorMessage(failure));
+    } catch (unlinkError) {
+      setDisconnectError(errorMessage(unlinkError));
     } finally {
       setBusy(false);
     }

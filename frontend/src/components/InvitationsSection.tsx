@@ -69,8 +69,8 @@ export default function InvitationsSection({ tripId }: Readonly<{ tripId: number
       setSentTo(invitation.invitedEmail);
       setEmail('');
       reload();
-    } catch (failure) {
-      setSubmitError(SUBMIT_MESSAGES[invitationSubmitError(failure)]);
+    } catch (inviteError) {
+      setSubmitError(SUBMIT_MESSAGES[invitationSubmitError(inviteError)]);
     } finally {
       setSending(false);
     }

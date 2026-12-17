@@ -79,19 +79,19 @@ public class ActivityLogService {
   /** The current user added the activity. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordCreated(Trip trip, Activity activity) {
-    record(trip, activity, activity.getName(), ActivityLogAction.CREATED, List.of());
+    saveEntry(trip, activity, activity.getName(), ActivityLogAction.CREATED, List.of());
   }
 
   /** The current user edited the activity; `changedFields` are the names of what changed. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordUpdated(Trip trip, Activity activity, List<String> changedFields) {
-    record(trip, activity, activity.getName(), ActivityLogAction.UPDATED, changedFields);
+    saveEntry(trip, activity, activity.getName(), ActivityLogAction.UPDATED, changedFields);
   }
 
   /** The current user deleted an activity that was called `activityName`; it no longer exists. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordDeleted(Trip trip, String activityName) {
-    record(trip, null, activityName, ActivityLogAction.DELETED, List.of());
+    saveEntry(trip, null, activityName, ActivityLogAction.DELETED, List.of());
   }
 
   /**
@@ -113,7 +113,7 @@ public class ActivityLogService {
     entryRepository.deleteByTripId(tripId);
   }
 
-  private void record(
+  private void saveEntry(
       Trip trip,
       Activity activity,
       String activityName,

@@ -140,10 +140,7 @@ public class TelegramPoller {
       try {
         List<Update> updates = client.getUpdates(offset, POLL_TIMEOUT_SECONDS);
         delay = INITIAL_DELAY;
-        for (Update update : updates) {
-          dispatch(update);
-          offset = update.updateId() + 1;
-        }
+        dispatchAll(updates);
       } catch (TelegramApiException e) {
         if (!running) {
           return;
@@ -175,6 +172,13 @@ public class TelegramPoller {
           delay.toSeconds());
     } else {
       log.warn("{}; retrying in {} s", e.getMessage(), delay.toSeconds());
+    }
+  }
+
+  private void dispatchAll(List<Update> updates) {
+    for (Update update : updates) {
+      dispatch(update);
+      offset = update.updateId() + 1;
     }
   }
 

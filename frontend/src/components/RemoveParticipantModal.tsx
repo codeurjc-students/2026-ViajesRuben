@@ -39,10 +39,10 @@ export default function RemoveParticipantModal({
     try {
       await removeParticipant(tripId, participant.userId);
       onRemoved();
-    } catch (removeFailure) {
+    } catch (removeError) {
       // Someone who is already gone is what the creator wanted.
-      if (removeFailure instanceof ApiError && removeFailure.status === 404) onRemoved();
-      else setError(removeErrorMessage(removeFailure));
+      if (removeError instanceof ApiError && removeError.status === 404) onRemoved();
+      else setError(removeErrorMessage(removeError));
     } finally {
       setBusy(false);
     }

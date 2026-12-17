@@ -40,16 +40,16 @@ export default function LeaveTripModal({
     try {
       await removeParticipant(tripId, userId);
       onLeft();
-    } catch (leaveFailure) {
+    } catch (leaveError) {
       // Already out of the trip (the creator removed them meanwhile, or the trip is gone) is what
       // the user wanted.
       if (
-        leaveFailure instanceof ApiError &&
-        (leaveFailure.status === 403 || leaveFailure.status === 404)
+        leaveError instanceof ApiError &&
+        (leaveError.status === 403 || leaveError.status === 404)
       ) {
         onLeft();
       } else {
-        setError(leaveErrorMessage(leaveFailure));
+        setError(leaveErrorMessage(leaveError));
       }
     } finally {
       setBusy(false);
