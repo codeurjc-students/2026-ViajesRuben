@@ -4,6 +4,7 @@
 
 ## Index
 
+- [Features of version 1.0](#features-of-version-10)
 - [Features of version 0.2](#features-of-version-02)
 - [Features of version 0.1](#features-of-version-01)
 - [Detailed features](#detailed-features)
@@ -11,9 +12,52 @@
   - [Intermediate functionality (version 0.2)](#intermediate-functionality-version-02)
   - [Advanced functionality (version 1.0)](#advanced-functionality-version-10)
 
+## Features of version 1.0
+
+Version 1.0 adds the advanced functionality (A1–A6) to version 0.2. An AI assistant proposes activities and reorganizes the itinerary, always with manual review, and each trip can have its own Telegram group, where its participants are invited and told about the changes. Both integrations are optional. The database schema is now managed with Flyway, so the data of version 0.2 is kept on [upgrading](execution.md#upgrading-from-a-previous-version). The screenshots below are the ones shown in the [video](../README.md#video).
+
+### AI proposals (A1)
+
+The creator and the participants open the generator from the itinerary with "Proponer con IA", write what the group likes and get proposals for the destination, dates and budget of the trip. Each proposal is a card with its day, schedule, category, place, cost and description, with "Aceptar" and "Rechazar": only accepted ones are added to the itinerary, and they appear in the change log like any activity. Proposals are not stored. The administrator's dashboard counts the requests made to the AI.
+
+![AI activity proposals](images/screenshots/v1.0/ai-generator.png)
+![Administrator dashboard with the AI requests](images/screenshots/v1.0/admin-dashboard.png)
+
+### AI reorganization (A2)
+
+The creator of a trip with activities opens "Reorganizar con IA" in the itinerary. The page shows the detected conflicts and, after "Proponer reorganización", each change with the date and times before and after. The changes are accepted or rejected all together. Only dates and times change: nothing is added, removed or renamed, and a cost above the budget is not fixed.
+
+![AI reorganization before and after](images/screenshots/v1.0/ai-reorganization.png)
+
+### Telegram account (A3)
+
+A regular user connects their Telegram account from the "Telegram" card of their profile: "Conectar Telegram" opens a one-time link to the TripMate bot, valid for 15 minutes, and pressing "Iniciar" there connects the account. "Desconectar" removes the connection. The administrator has no Telegram connection.
+
+![Telegram card of the profile](images/screenshots/v1.0/profile-telegram.png)
+![Reply of the bot](images/screenshots/v1.0/telegram-bot-reply.png)
+
+### Telegram group of a trip (A4)
+
+The creator, with their Telegram account connected, presses "Crear grupo de Telegram" on the trip page. Telegram opens to add the bot to a group as administrator, and the bot links the group to the trip and welcomes it.
+
+![Telegram block of a trip](images/screenshots/v1.0/trip-telegram.png)
+![Welcome of the bot in the group](images/screenshots/v1.0/telegram-group-welcome.png)
+
+### Invitations by Telegram (A5)
+
+The participants with a connected account get a private message from the bot with the invite link of the group and a link to the trip: when the group is linked, or when they accept an invitation to a trip that already has one. The bot does not check who joins with the link or remove members from the group.
+
+![Invitation to the group in a private message](images/screenshots/v1.0/telegram-invitation.png)
+
+### Notifications in the group (A6)
+
+The group gets one message for each change of the start or end date of the trip, each activity added, edited or deleted, and each person who joins, leaves or is removed. Each message has a link to the trip.
+
+![Change notification in the group](images/screenshots/v1.0/telegram-notification.png)
+
 ## Features of version 0.2
 
-Version 0.2 adds the intermediate functionality (I1–I10) to version 0.1. Trips can be published and copied, and they are planned as a group: the creator invites people by email, and the participants build the itinerary together, with a change log and spending charts. The administrator has a dashboard and moderates the public itineraries. The screenshots below are the ones shown in the [video](../README.md#video).
+Version 0.2 adds the intermediate functionality (I1–I10) to version 0.1. Trips can be published and copied, and they are planned as a group: the creator invites people by email, and the participants build the itinerary together, with a change log and spending charts. The administrator has a dashboard and moderates the public itineraries. The screenshots below are the ones shown in the [video of version 0.2](https://youtu.be/-2BguX7AQck).
 
 ### Public itineraries (I7, I8)
 
@@ -140,13 +184,13 @@ Each feature has an identifier so that it can be traced to its automated tests (
 
 ### Advanced functionality (version 1.0)
 
-| ID  | Feature                                                                                                                                                                                                                                                            | User type                      | Status               |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | -------------------- |
-| A1  | Generation of itinerary proposals via AI, based on destination, dates, budget, and the group's preferences, opened from the trip's itinerary ("Proponer con IA"). Each proposal is reviewed and accepted or rejected; only accepted ones are added, as activities. | Trip creator, trip participant | ✅ Implemented (1.0) |
-| A2  | Reorganization of an existing itinerary via AI, taking already-detected conflicts into account, with manual review and acceptance, opened from the trip's itinerary ("Reorganizar con IA"). It only changes the date and times of existing activities.             | Trip creator                   | ✅ Implemented (1.0) |
-| A3  | Connect a Telegram account from the user profile (through a one-time link to the TripMate bot) and disconnect it.                                                                                                                                                  | Registered                     | ✅ Implemented (1.0) |
-| A4  | Create the trip's Telegram group with a single button: Telegram opens to create the group with the TripMate bot as administrator, and the bot links the group to the trip.                                                                                         | Trip creator                   | ✅ Implemented (1.0) |
-| A5  | Invitations through Telegram: participants with a connected account receive a private message from the bot with the group invite link and a link to the trip.                                                                                                      | Trip participants              | ✅ Implemented (1.0) |
-| A6  | Notifications in the trip's Telegram group when the dates, the itinerary, or the participants change.                                                                                                                                                              | Trip participants              | ✅ Implemented (1.0) |
+| ID  | Feature                                                                                                                                                                                                                                                                                 | User type                      | Status               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | -------------------- |
+| A1  | Generation of itinerary proposals via AI, based on destination, dates, budget, and the group's preferences, opened from the trip's itinerary ("Proponer con IA"). Each proposal is reviewed and accepted or rejected; only accepted ones are added, as activities.                      | Trip creator, trip participant | ✅ Implemented (1.0) |
+| A2  | Reorganization of an existing itinerary via AI, taking already-detected conflicts into account, with manual review and acceptance, opened from the trip's itinerary ("Reorganizar con IA"). It only changes the date and times of existing activities.                                  | Trip creator                   | ✅ Implemented (1.0) |
+| A3  | Connect a Telegram account from the user profile (through a one-time link to the TripMate bot) and disconnect it. The administrator has no Telegram connection.                                                                                                                         | Registered                     | ✅ Implemented (1.0) |
+| A4  | Create the trip's Telegram group with a single button: Telegram opens to create the group with the TripMate bot as administrator, and the bot links the group to the trip.                                                                                                              | Trip creator                   | ✅ Implemented (1.0) |
+| A5  | Invitations through Telegram: participants with a connected account receive a private message from the bot with the group invite link and a link to the trip, when the group is linked or when they join a trip that has one. The bot does not approve join requests or remove members. | Trip participants              | ✅ Implemented (1.0) |
+| A6  | Notifications in the trip's Telegram group when the start or end date, the itinerary, or the participants of the trip change.                                                                                                                                                           | Trip participants              | ✅ Implemented (1.0) |
 
 The Telegram integration is optional for users: every feature of the trip works without a Telegram account.
