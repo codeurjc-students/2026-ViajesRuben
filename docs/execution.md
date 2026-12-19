@@ -8,6 +8,7 @@ This page explains how to run TripMate from the published Docker images, without
 
 - [Requirements](#requirements)
 - [Running the application](#running-the-application)
+  - [What works without keys](#what-works-without-keys)
 - [Accessing the application](#accessing-the-application)
 - [Sample data](#sample-data)
 - [Running with and without sample data](#running-with-and-without-sample-data)
@@ -24,6 +25,8 @@ This page explains how to run TripMate from the published Docker images, without
   - [Creating the bot](#creating-the-bot)
   - [Connecting your account](#connecting-your-account)
   - [Creating the group of a trip](#creating-the-group-of-a-trip)
+  - [Receiving the group by Telegram](#receiving-the-group-by-telegram)
+  - [Trip changes in the group](#trip-changes-in-the-group)
 - [Stopping and resetting](#stopping-and-resetting)
 - [Upgrading from a previous version](#upgrading-from-a-previous-version)
 - [Deploying on an external server](#deploying-on-an-external-server)
@@ -49,13 +52,13 @@ The Compose file is published on DockerHub as an OCI artifact ([`rubenruiz7/trip
 docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest up -d --yes
 ```
 
-**A specific version (`0.2`):**
+**A specific version (`1.0`):**
 
 ```bash
-docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:0.2 up -d --yes
+docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:1.0 up -d --yes
 ```
 
-Compose lists the variables of the file and asks for confirmation before running an application downloaded from a registry; `--yes` answers yes. Remove it to review the variables first. Every release is published with the tags `x.y.0`, `x.y` and `latest`, for example `0.1.0`, `0.1` and `latest`. `dev` is the last version of the `main` branch.
+Compose lists the variables of the file and asks for confirmation before running an application downloaded from a registry; `--yes` answers yes. Remove it to review the variables first. Every release is published with the tags `x.y.0`, `x.y` and `latest`, for example `1.0.0`, `1.0` and `latest`; earlier releases, such as `0.2`, can still be run. `dev` is the last version of the `main` branch.
 
 The first start downloads the images and initializes MySQL, so it can take one or two minutes. To see when the application is ready:
 
@@ -64,6 +67,18 @@ docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:latest logs -f app
 ```
 
 **The default configuration works as it is.** All the settings are environment variables with a default value, so no file has to be created or edited. The defaults are for development and demos only; see [Deploying on an external server](#deploying-on-an-external-server) for what to change outside your own machine.
+
+### What works without keys
+
+No key or account is needed: everything in the application can be used with the default configuration, except what depends on an external service.
+
+| Feature                              | Without keys                                                                         | With keys                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------ |
+| AI proposals and reorganization      | They work with a fake provider that answers fixed results and sends nothing outside  | Google Gemini answers (see [AI](#ai))      |
+| Telegram account, group and messages | Telegram is off: the application says that it is not available and never contacts it | Your own bot (see [Telegram](#telegram))   |
+| Invitation emails                    | They are caught by the test inbox                                                    | A real SMTP server (see [Emails](#emails)) |
+
+The keys of the AI and Telegram go **only in a `.env` file, which is never committed**.
 
 ## Accessing the application
 
@@ -176,7 +191,7 @@ The link of an invitation is written when it is created and the email is not sen
 
 ## AI
 
-Version 1.0 prepares the connection with an AI model (Google Gemini) for the AI features; no screen uses it yet. **No key is needed to run the application:** without one it works with a fake provider, which answers fixed texts and sends nothing outside your machine.
+The AI features use a model (Google Gemini): from the itinerary of a trip, "Proponer con IA" (the creator and the participants) proposes activities and "Reorganizar con IA" (the creator) moves the existing ones. Nothing is saved until it is accepted. **No key is needed to run the application:** without one it works with a fake provider, which proposes three fixed activities, reorganizes by moving the activities with conflicts to the last day of the trip, and sends nothing outside your machine.
 
 ### AI settings
 
@@ -194,7 +209,7 @@ Version 1.0 prepares the connection with an AI model (Google Gemini) for the AI 
    AI_API_KEY=your-api-key
    ```
 
-3. **Start the application with that file** (it needs version 1.0 or later; until it is released, use the tag `dev`):
+3. **Start the application with that file** (version 1.0 or later):
 
    ```bash
    docker compose --env-file .env -f oci://docker.io/rubenruiz7/tripmate-compose:latest up -d --yes
@@ -206,7 +221,7 @@ The free tier of Gemini has limits per minute and per day that depend on the mod
 
 ## Telegram
 
-Version 1.0 lets each user connect their Telegram account to TripMate, the creator of a trip create its Telegram group the participants receive it in a private message and the group is told about the changes of the trip. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
+Each user can connect their Telegram account to TripMate, and the creator of a trip can create its Telegram group. The participants receive its invite link in a private message, and the group is told about the changes of the trip. **No bot is needed to run the application:** without a token it works without Telegram and never contacts it.
 
 ### Telegram settings
 
@@ -297,7 +312,9 @@ docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:0.2 down
 docker compose -f oci://docker.io/rubenruiz7/tripmate-compose:1.0 up -d --yes
 ```
 
-Version 1.0 also moves the database from MySQL 9 to MySQL 26.10. The first start upgrades the data files of the volume in place, so a volume cannot go back to the 0.2 version afterwards. Flyway logs a warning that MySQL 26.10 is newer than the latest version it has been verified with; the migrations run normally.
+If you set variables to run 0.2 (for example `MYSQL_ROOT_PASSWORD`), set the same ones for 1.0: the database keeps the password it was created with. To use Gemini or your bot, add `--env-file .env` to the second command. The AI and Telegram data start empty.
+
+Version 1.0 also moves the database from MySQL 9 to MySQL 26.10. The first start upgrades the data files of the volume in place, so a volume cannot go back to the 0.2 version afterwards. The schema is updated by Flyway, which logs a warning that MySQL 26.10 is newer than the latest version it has been verified with; the migrations run normally.
 
 **From 0.1**, start release 0.2 once on the data, wait until the application is ready, and then upgrade to 1.0 as above. Version 1.0 cannot start directly on a 0.1 database.
 
@@ -309,17 +326,19 @@ The same commands run the application on any server with Docker, for example a L
 2. Open port **443** (TCP) in the firewall of the server, and make sure nothing else uses it.
 3. Replace the development secrets, because the defaults are public. Set them as environment variables before the command:
 
-   | Variable              | What to set                                                                                                                           |
-   | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-   | `ADMIN_PASSWORD_HASH` | BCrypt hash of the administrator password. Create it with `docker run --rm httpd:2 htpasswd -bnBC 10 "" 'my-password' \| tr -d ':\n'` |
-   | `JWT_SECRET`          | A new key, with `openssl rand -base64 32`                                                                                             |
-   | `MYSQL_ROOT_PASSWORD` | A private password for the database                                                                                                   |
-   | `SAMPLE_DATA`         | `false`, so there are no accounts with a known password                                                                               |
-   | `ADMIN_EMAIL`         | Optional: the email of the administrator                                                                                              |
-   | `APP_PUBLIC_URL`      | The public address of the server, for example `https://tripmate.example.com`: the links in the invitation emails start with it        |
-   | `MAIL_*`              | Optional: the SMTP server that sends the invitation emails, instead of the test inbox. See [Emails](#emails)                          |
+   | Variable                                      | What to set                                                                                                                                          |
+   | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `ADMIN_PASSWORD_HASH`                         | BCrypt hash of the administrator password. Create it with `docker run --rm httpd:2 htpasswd -bnBC 10 "" 'my-password' \| tr -d ':\n'`                |
+   | `JWT_SECRET`                                  | A new key, with `openssl rand -base64 32`                                                                                                            |
+   | `MYSQL_ROOT_PASSWORD`                         | A private password for the database                                                                                                                  |
+   | `SAMPLE_DATA`                                 | `false`, so there are no accounts with a known password                                                                                              |
+   | `ADMIN_EMAIL`                                 | Optional: the email of the administrator                                                                                                             |
+   | `APP_PUBLIC_URL`                              | The public address of the server, for example `https://tripmate.example.com`: the links in the invitation emails and Telegram messages start with it |
+   | `MAIL_*`                                      | Optional: the SMTP server that sends the invitation emails, instead of the test inbox. See [Emails](#emails)                                         |
+   | `AI_API_KEY`                                  | Optional: the key of Google Gemini, in a `.env` file (see [AI](#ai))                                                                                 |
+   | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | Optional: your bot, in a `.env` file (see [Telegram](#telegram))                                                                                     |
 
-4. Run the application:
+4. Run the application (add `--env-file .env` if you use the file above):
 
    ```bash
    export ADMIN_PASSWORD_HASH='<hash>' JWT_SECRET='<key>' MYSQL_ROOT_PASSWORD='<password>' SAMPLE_DATA=false
