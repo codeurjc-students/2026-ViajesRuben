@@ -601,3 +601,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills and hooks.
 - **Context Files:** Some Claude Code configuration and a plan for A6.
 - **Human Validation:** The student reviewed and approved the plan and the test output stage by stage, committed each stage after reviewing it, and tried the messages with a real Telegram bot. Every part of the code and tests was reviewed and understood by the student.
+
+#### Record 5.8 — Documentation and video for version 1.0
+
+- **Date:** 20/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help update the documentation for version 1.0 and prepare its screenshots and video.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.353; models Opus 5.5 (planning) / Sonnet 5.5 (implementation)
+- **Tool Configuration:** Terminal CLI on Windows, with the VS Code integration; modes plan → auto
+- **How it was used:**
+  - Used to draft the plan and to update the README, features, analysis, objectives, development guide, design system, execution guide and changelog, checking them against the code and fixing outdated statements, including writing the Phase 5 entries of the design decisions.
+  - The student set the scope and the stages, took the Telegram, test and SonarQube Cloud screenshots, running the tests again to capture them, recorded the video, and edited parts of the result by hand.
+- **Tool Complements (MCPs, Plugins, etc.):** Custom skills, review subagents and hooks (private configuration); no MCP server.
+- **Context Files:** Some Claude Code configuration and a plan for the documentation.
+- **Human Validation:** The student approved the plan, reviewed the changes stage by stage and committed them.
