@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-20
+
 Version 1.0: the advanced functionality A1–A6 (AI and Telegram), database migrations and the dependency update.
 
 ### Added
@@ -264,6 +266,7 @@ First GitHub release (tag `0.1`): the basic functionality B1–B8, the Docker im
 - Initial development methodology, project timeline, and Gantt chart.
 - AI usage tracking documentation in `AI_USAGE.md`.
 
-[Unreleased]: https://github.com/codeurjc-students/2026-ViajesRuben/compare/0.2...HEAD
+[Unreleased]: https://github.com/codeurjc-students/2026-ViajesRuben/compare/1.0...HEAD
+[1.0.0]: https://github.com/codeurjc-students/2026-ViajesRuben/compare/0.2...1.0
 [0.2.0]: https://github.com/codeurjc-students/2026-ViajesRuben/releases/tag/0.2
 [0.1.0]: https://github.com/codeurjc-students/2026-ViajesRuben/releases/tag/0.1
