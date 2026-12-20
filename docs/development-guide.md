@@ -59,7 +59,7 @@ The application has three parts that run as independent processes:
 | Aspect                  | Description                                                                                                                                                                                                                                                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Type**                | Web SPA with a REST API backend (modular monolith)                                                                                                                                                                                                                    |
-| **Technologies**        | Backend: Java 21, Spring Boot 4.2, Spring Security 7, Spring Data JPA 4, Flyway 13, springdoc-openapi 3, MySQL 26.10. Frontend: React 19, React Router 8, React Bootstrap 2, Recharts 3, TypeScript 6, Vite 8. External services: Google Gemini API, Telegram Bot API |
+| **Technologies**        | Backend: Java 27, Spring Boot 4.2, Spring Security 7, Spring Data JPA 4, Flyway 13, springdoc-openapi 3, MySQL 26.10. Frontend: React 19, React Router 8, React Bootstrap 2, Recharts 3, TypeScript 6, Vite 8. External services: Google Gemini API, Telegram Bot API |
 | **Tools**               | Visual Studio Code, Maven, npm, Docker, Postman, Git, GitHub                                                                                                                                                                                                          |
 | **Quality control**     | Unit, integration and system tests for backend and frontend (JUnit, Mockito, Testcontainers, Rest Assured, Selenium, Vitest, Testing Library); test coverage (JaCoCo, Vitest); static code analysis (SonarQube Cloud); code style checks (Spotless, ESLint, Prettier) |
 | **Deployment**          | One Docker image (Spring Boot serving the React application over HTTPS) published on DockerHub, run with Docker Compose next to MySQL (see [Deployment](#deployment))                                                                                                 |
@@ -76,7 +76,7 @@ Every dependency is on the latest major version available (updated in December 2
 
 ### Java
 
-Programming language of the backend. The project uses Java 21, the current long-term support (LTS) version.
+Programming language of the backend. The project uses Java 27, the latest release at the time of writing; it is not a long-term support (LTS) version (the latest LTS is Java 25).
 https://www.java.com/
 
 ### Spring Boot
@@ -214,11 +214,12 @@ https://github.com/diffplug/spotless · https://eslint.org/ · https://prettier.
 
 TripMate has two deployment architectures: the development one, with three processes started by the developer, and the packaged one, with two containers. The processes and the protocols between them are the following.
 
-**Development.** TripMate runs as three independent processes:
+**Development.** The client, the server and the database run separately, with the Vite development server serving the client:
 
 ```mermaid
 flowchart LR
-  B["Browser<br/>React SPA<br/>(Vite dev server :5173)"] -- "HTTPS / JSON<br/>REST API" --> S["Spring Boot server<br/>:443"]
+  B["Browser<br/>React SPA"] -- "HTTP" --> V["Vite dev server<br/>:5173"]
+  V -- "HTTPS / JSON<br/>/api proxy" --> S["Spring Boot server<br/>:443"]
   S -- "JDBC" --> D[("MySQL<br/>Docker container<br/>:3307 → 3306")]
 ```
 
@@ -247,8 +248,8 @@ flowchart LR
 | Stage      | Base image                      | What it does                                                                                      |
 | ---------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `frontend` | `node:26-alpine`                | `npm ci` and `npm run build` in `frontend/`                                                       |
-| `backend`  | `maven:3.10-eclipse-temurin-21` | Copies the frontend build into Spring's static resources and packages the jar (`-DskipTests`)     |
-| runtime    | `eclipse-temurin:21-jre-alpine` | Only the jar, run by the non-root user `tripmate`; HTTPS on port 443 with the keystore in the jar |
+| `backend`  | `maven:3.10-eclipse-temurin-27` | Copies the frontend build into Spring's static resources and packages the jar (`-DskipTests`)     |
+| runtime    | `eclipse-temurin:27-jre-alpine` | Only the jar, run by the non-root user `tripmate`; HTTPS on port 443 with the keystore in the jar |
 
 The tests are not run while building the image: they run in CI. The resulting image is about 415 MB (the JRE is 165 MB and the jar 68 MB).
 
@@ -881,17 +882,18 @@ Images are stored in the database (`Image` entity: a `@Lob` byte array in a MEDI
 
 Every error has the same JSON body (`ErrorResponse`): `timestamp`, `status`, `error`, `message` and `path`. `GlobalExceptionHandler` maps exceptions to status codes, and the security filters write the same body through `ErrorResponseWriter`.
 
-| Status | When                                                                                                              |
-| ------ | ----------------------------------------------------------------------------------------------------------------- |
-| 400    | Invalid body (`message` lists `field: problem` sorted by field), malformed JSON, or a parameter of the wrong type |
-| 401    | Not logged in, or wrong email or password                                                                         |
-| 403    | Access denied (role or ownership), or a blocked account                                                           |
-| 404    | `ResourceNotFoundException` (a trip, an image...), or an unknown URL                                              |
-| 405    | HTTP method not supported by the URL (the `Allow` header lists the valid ones)                                    |
-| 409    | `ConflictException`                                                                                               |
-| 429    | `AiQuotaExceededException`: the usage limit of the AI provider is reached (see [AI](#ai))                         |
-| 503    | `AiUnavailableException`: the AI provider failed or gave no usable answer                                         |
-| 500    | Any other exception: logged with its stack trace, but the response only says `Unexpected error`                   |
+| Status | When                                                                                                                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | Invalid body (`message` lists `field: problem` sorted by field), malformed JSON, or a parameter of the wrong type                             |
+| 401    | Not logged in, or wrong email or password                                                                                                     |
+| 403    | Access denied (role or ownership), or a blocked account                                                                                       |
+| 404    | `ResourceNotFoundException` (a trip, an image...), or an unknown URL                                                                          |
+| 405    | HTTP method not supported by the URL (the `Allow` header lists the valid ones)                                                                |
+| 409    | `ConflictException`                                                                                                                           |
+| 413    | An uploaded image or file that is too large                                                                                                   |
+| 429    | `AiQuotaExceededException`: the usage limit of the AI provider is reached (see [AI](#ai))                                                     |
+| 503    | `AiUnavailableException`: the AI provider failed or gave no usable answer; `TelegramUnavailableException`: there is no bot or Telegram failed |
+| 500    | Any other exception: logged with its stack trace, but the response only says `Unexpected error`                                               |
 
 To report a new error from a service, throw `ResourceNotFoundException` or `ConflictException` with a message that is safe to show.
 
@@ -1194,7 +1196,7 @@ Each cell lists the test classes and files of that type that are tagged with the
 | A5 Telegram invitations              | `DisabledTelegramBotUnitTest`, `GroupInviteComposerUnitTest`, `GroupInviteTelegramListenerUnitTest`, `InvitationServiceUnitTest`, `ParticipationServiceUnitTest`, `TelegramBotApiClientUnitTest`, `TelegramConfigUnitTest`, `TelegramPollerUnitTest`, `TelegramPropertiesUnitTest`, `TripTelegramServiceUnitTest`                                                                                                                                                                                                   | `GroupInviteTelegramIntegrationTest`, `TelegramBotIntegrationTest`                                   | `GroupInviteTelegramApiE2ETest`                                                      | — (no screen or endpoint)                                                                                                                                                                                                                                                                                    | — (no screen or endpoint)                                           | — (no screen or endpoint)                            |
 | A6 Telegram notifications            | `ActivityLogServiceUnitTest`, `DisabledTelegramBotUnitTest`, `InvitationServiceUnitTest`, `ParticipantServiceUnitTest`, `TelegramBotApiClientUnitTest`, `TelegramConfigUnitTest`, `TelegramPollerUnitTest`, `TelegramPropertiesUnitTest`, `TripChangeComposerUnitTest`, `TripChangeTelegramListenerUnitTest`, `TripServiceUnitTest`, `TripTelegramServiceUnitTest`                                                                                                                                                  | `TelegramBotIntegrationTest`, `TripChangeTelegramIntegrationTest`                                    | `TripChangeTelegramApiE2ETest`                                                       | — (no screen or endpoint)                                                                                                                                                                                                                                                                                    | — (no screen or endpoint)                                           | — (no screen or endpoint)                            |
 
-Cross-cutting tests that are not tied to one feature: `ErrorHandlingApiE2ETest`, `SpaForwardingApiE2ETest` and `ErrorPageUiE2ETest` (error bodies, serving the SPA and the error page), `AdminAccountInitializerUnitTest` and `AdminAccountInitializerIntegrationTest` (the configured administrator), `DataLoaderUnitTest` and `DataLoaderIntegrationTest` (the sample data) and the unit tests of the security and common classes.
+Cross-cutting tests that are not tied to one feature: `ErrorHandlingApiE2ETest`, `SpaForwardingApiE2ETest` and `ErrorPageUiE2ETest` (error bodies, serving the SPA and the error page), `AdminAccountInitializerUnitTest` and `AdminAccountInitializerIntegrationTest` (the configured administrator), `DataLoaderUnitTest` and `DataLoaderIntegrationTest` (the sample data), `FlywayBaselineIntegrationTest` (a 0.2 database is upgraded by Flyway and keeps its rows) and the unit tests of the security and common classes.
 
 ### Test statistics
 
@@ -1402,7 +1404,7 @@ cd 2026-ViajesRuben
 
 This section runs the application from the source code. To run the packaged application with Docker only, see [Docker deployment](#docker-deployment).
 
-**Requirements:** Java 21, Node.js (LTS version) and Docker ([Docker Desktop](https://docs.docker.com/desktop/) on Windows and Mac).
+**Requirements:** Java 27, Node.js (LTS version) and Docker ([Docker Desktop](https://docs.docker.com/desktop/) on Windows and Mac).
 
 1. **Start the database.** The first time, create the MySQL container (the values must match `backend/src/main/resources/application.properties`):
 

@@ -42,8 +42,8 @@ All values live in `frontend/src/styles/theme.css`. Contrast is calculated with 
 - Primary actions are solid ink (`--tm-tinta`); the blue is reserved for the line, links and focus.
 
 - A trip card follows the My Trips wireframe: an inset image tile on the left (soft blue when there is no
-  cover) and the info on the right: "Viaje a <destination>", dates, participants and the action buttons. Delete is an outline red button and edit an outline blue one, both
-  keeping Bootstrap's fill-on-hover behaviour; edit is only shown to the trip's creator.
+  cover) and the info on the right: the trip name (which opens the trip), the destination, the dates, the number of participants, a "Público" badge when the trip is published and, for its creator, the action buttons. Delete is an outline red button and edit an outline blue one, both
+  keeping Bootstrap's fill-on-hover behaviour; both are only shown to the trip's creator.
 
 - The page background is the fixed photo `frontend/public/trip_background_image.jpg` (cover, fixed), darkened with a grey veil (`--tm-velo`) so the white page title keeps its contrast. Content
   always sits on white surfaces so text keeps its contrast.
