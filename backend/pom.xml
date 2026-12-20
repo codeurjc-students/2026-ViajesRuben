@@ -28,7 +28,7 @@
 		<url />
 	</scm>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>27</java.version>
 		<selenium.version>4.55.0</selenium.version>
 		<maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
 		<flyway.version>13.14.0</flyway.version>

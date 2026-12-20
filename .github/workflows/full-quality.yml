@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "27"
           cache: maven
       - name: Unit tests
         run: mvn -B test -Dtest='*UnitTest'
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "27"
           cache: maven
       - uses: actions/setup-node@v4
         with:

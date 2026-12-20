@@ -26,6 +26,7 @@ Version 1.0: the advanced functionality A1–A6 (AI and Telegram), database migr
 
 - The administrator's metrics and dashboard include the number of AI requests (`aiRequests`, I6).
 - Dependencies and images updated to their latest versions, among them Spring Boot 4.2, MySQL 26.10, Flyway 13 and Node 26 in the Docker build. The exceptions are in the [development guide](docs/development-guide.md#technologies).
+- The backend is built and run with Java 27 instead of Java 21, in the Docker image and in CI.
 - Hibernate only validates the schema (`ddl-auto=validate`); the `DDL_AUTO` variable has been removed.
 - The "Generador IA" link of the header, which led nowhere, is removed: the AI pages are opened from the itinerary.
 - The links of the administrator's dashboard and the "Volver al viaje" link of the AI generator are readable over the background picture.

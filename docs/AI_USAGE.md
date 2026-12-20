@@ -616,3 +616,18 @@ is fully responsible for the delivered work.
 - **Tool Complements (MCPs, Plugins, etc.):** Custom skills, review subagents and hooks (private configuration); no MCP server.
 - **Context Files:** Some Claude Code configuration and a plan for the documentation.
 - **Human Validation:** The student approved the plan, reviewed the changes stage by stage and committed them.
+
+#### Record 5.9 — Update to Java 27 and documentation review
+
+- **Date:** 20/12/2026
+- **Phase:** Phase 5 (Advanced functionality, A1–A6)
+- **Goal:** Help update the backend from Java 21 to Java 27.
+- **Tool:** Claude Code (Anthropic)
+- **Specific Version:** Claude Code 2.1.353; model Sonnet 5.5
+- **Tool Configuration:** Terminal CLI on Windows, with the VS Code integration; modes plan → auto
+- **How it was used:**
+  - Used to draft the plan, change the Java version in the Maven project, the Dockerfile, the two quality workflows, the development guide and the changelog, run the backend and Selenium tests and the Docker image on Java 27.
+  - The student set the scope, the rules and the order of the checks, authorized only the Java version change in the workflows, approved the plan, chose the corrections to apply and also edited part of the result by hand.
+- **Tool Complements (MCPs, Plugins, etc.):** Hooks and private configuration; no MCP server.
+- **Context Files:** Some Claude Code configuration and a plan for the Java update.
+- **Human Validation:** The student approved the plan and reviews the changes before committing them.
