@@ -32,7 +32,7 @@ The database schema is now managed with Flyway migrations, so the data of versio
 
 ### Video
 
-Video of version 1.0: [Advanced functionality video](VIDEO_URL_10)
+Video of version 1.0: [Advanced functionality video](https://youtu.be/Wl-lZronh3I)
 
 ### Version 0.2
 
@@ -137,5 +137,6 @@ Open https://localhost/ (the browser warns about the self-signed certificate) an
 - **Phase 2 (repository, tests and CI):** Claude (Anthropic, Claude Opus 5.5, chat) was used as a guide to set up the project structure, the automated tests, the CI workflows, static code analysis; and to restructure the documentation. All generated content was reviewed, understood and adapted before being added to the repository.
 - **Phase 3 (basic functionality, B1–B8):** Claude Code (Anthropic, Opus 5.5 for planning and Sonnet 5.5 for implementation) was used as a support agent to plan, write some parts of the code and tests, and help document each feature; the student approved each plan, reviewed and changed the generated code, and verified every stage before committing.
 - **Phase 4 (intermediate functionality, I1–I10):** Claude Code (Anthropic, Opus 5.5 for planning and Sonnet 5.5 for implementation) was used in the same way for every feature (I1–I10); the student decided the scope (for example, that participants edit any activity of the itinerary), approved each plan, reviewed the generated code and verified every stage before committing.
+- **Phase 5 (advanced functionality, A1–A6):** Claude Code (Anthropic, Opus 5.5 for planning and Sonnet 5.5 for implementation) was used in the same way for every feature (A1–A6) and the documentation; the student set the scope, approved each plan, reviewed and edited some parts of the generated code and verified every stage before committing.
 
 Detailed information about each use of AI tools is available in [AI_USAGE.md](docs/AI_USAGE.md).

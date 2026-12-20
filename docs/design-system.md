@@ -5,8 +5,8 @@
 ## Direction: transit line map
 
 TripMate is used by a group that follows one plan, so the interface borrows from transit maps: a trip is a
-line, and each day or activity is a stop on it. The look is flat and quiet (white surfaces, thin borders, no
-shadows); the line is the only bold element on each screen.
+line, and each day or activity is a stop on it. The look is quiet (light surfaces with a thin
+border and a shadow over a background photo); the line is the only bold element on each screen.
 
 ## Palette
 
@@ -16,7 +16,7 @@ All values live in `frontend/src/styles/theme.css`. Contrast is calculated with 
 | ------------------ | --------- | --------------------------------- | --------------------- |
 | `--tm-plano`       | `#F5F6F2` | Page background                   | n/a                   |
 | `--tm-blanco`      | `#FFFFFF` | Surfaces (forms, panels)          | n/a                   |
-| `--tm-tarjeta`     | `#F3F4F2` | Card background (a hint of grey)  | n/a                   |
+| `--tm-tarjeta`     | `#F9FCFF` | Card background (a hint of blue)  | n/a                   |
 | `--tm-tinta`       | `#1D2521` | Text, primary buttons             | 14.5:1                |
 | `--tm-linea`       | `#1D5FA8` | The line, links, focus ring       | 5.9:1                 |
 | `--tm-corte`       | `#C0262D` | Conflicts and errors (a cut line) | 5.4:1                 |
@@ -24,6 +24,8 @@ All values live in `frontend/src/styles/theme.css`. Contrast is calculated with 
 | `--tm-via`         | `#5B6660` | Secondary text                    | 5.5:1                 |
 | `--tm-linea-suave` | `#E3ECF6` | Soft blue tile behind images      | n/a                   |
 | `--tm-via-border`  | `#CFD5CF` | Borders (decorative, not text)    | n/a                   |
+| `--tm-card-border` | `#DDDDDD` | Border of the panels and cards    | n/a                   |
+| `--tm-velo`        | `#747A81` | Veil over the background photo    | n/a                   |
 
 ## Type
 
@@ -35,7 +37,8 @@ All values live in `frontend/src/styles/theme.css`. Contrast is calculated with 
 
 - Follow the wireframes in `docs/images/wireframes/`; this document only defines the look.
 - Bootstrap grid, one column up to 991px and two from `lg` (992px). Content width is a `Container`.
-- No shadows. Cards have a 1px border and a 4px radius. Fully round shapes are only used for stops.
+- Panels and cards have a 1px border, a 4px radius and the shadow `--tm-card-shadow`, which separates them
+  from the background photo. Fully round shapes are only used for stops.
 - Primary actions are solid ink (`--tm-tinta`); the blue is reserved for the line, links and focus.
 
 - A trip card follows the My Trips wireframe: an inset image tile on the left (soft blue when there is no
@@ -49,8 +52,8 @@ All values live in `frontend/src/styles/theme.css`. Contrast is calculated with 
 
 - **My Trips**: the line is not drawn on the trip cards; it appears in the header's underline and the blue
   accents.
-- **Trip Details** (planned, B5/B6): the activities of the selected day are stops on a vertical line, and a
-  conflict (overlap, outside the dates, over budget) cuts the line with a gap in `--tm-corte`.
+- **Trip Details**: the activities of the selected day are stops on a vertical line. Conflicts (overlap,
+  outside the dates, over budget) are shown in a warning above the itinerary.
 
 ## How Bootstrap is themed
 
@@ -64,12 +67,13 @@ layout of custom parts.
 
 ## Custom components
 
-None yet. Everything uses react-bootstrap; the itinerary line (B5/B6) will be the first custom component.
+Forms, modals, alerts and cards use react-bootstrap. The itinerary line of the trip page is custom CSS
+(`ItinerarySection.css` and `ActivityCard.css`).
 
 ## What we avoid
 
-Cream background with serif and terracotta; near-black with one acid accent; identical rounded cards with grey
-shadows; decorative gradients; all-caps tracked eyebrow labels; "A · B · C" meta strings; arrows on every
+Cream background with serif and terracotta; near-black with one acid accent; identical rounded cards;
+decorative gradients; all-caps tracked eyebrow labels; "A · B · C" meta strings; arrows on every
 button; one word of a headline in another colour; 01/02/03 markers on things that are not a sequence;
 entrance animations everywhere; hover animation on every card; Inter/Roboto/system fonts by default;
 generic "wanderlust" copy; the stock Bootstrap look (blue primary, grey cards, default navbar and radius).
